@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lovci větných členů</title>
+<style>
+:root{--bg:#140807;--panel:#2b130e;--gold:#ffd36a;--text:#fff7df;--muted:#e8cfaa;--ok:#78f0a0;--bad:#ff6262;--challenge:#b9ff83;--test:#ff9a9a}
+*{box-sizing:border-box}html,body{height:100%;margin:0}body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:radial-gradient(circle at top,#542014 0,#160806 48%,#050101 100%);color:var(--text)}
+body.mode-train{background:radial-gradient(circle at top,#123b57 0,#160806 52%,#030101 100%)}body.mode-challenge{background:radial-gradient(circle at top,#233f16 0,#160806 52%,#030101 100%)}body.mode-test{background:radial-gradient(circle at top,#5a1717 0,#160806 52%,#030101 100%)}
+.wrap{max-width:980px;margin:auto;padding:14px;min-height:100%;display:flex;flex-direction:column;gap:12px}.card{background:linear-gradient(180deg,rgba(61,27,18,.97),rgba(28,10,7,.97));border:1px solid rgba(255,211,106,.36);border-radius:22px;box-shadow:0 14px 36px #0008;padding:16px}.title{text-align:center;font-size:clamp(30px,6vw,62px);font-weight:1000;color:var(--gold);text-shadow:0 2px 0 #5d260a,0 0 24px #ffb02e55;margin:10px 0}.subtitle{text-align:center;color:var(--muted);font-size:clamp(15px,2.4vw,20px)}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:center}.btn{border:0;border-radius:16px;padding:14px 18px;font-weight:1000;font-size:18px;cursor:pointer;box-shadow:0 8px 0 #612507;color:#251006}.trainBtn{background:linear-gradient(#b9e7ff,#3b8fc4);box-shadow:0 8px 0 #174e70;color:#071a26}.challengeBtn{background:linear-gradient(#d0ff9e,#4d9a26);box-shadow:0 8px 0 #1d4a10}.testBtn{background:linear-gradient(#ffb1a9,#c82e2e);box-shadow:0 8px 0 #661111;color:white}.ghost{background:#ffffff12;color:var(--gold);border:1px solid #ffd36a55;box-shadow:none}.input{width:100%;border:2px solid #ffd36a66;border-radius:16px;padding:15px;font-size:22px;background:#fff8e8;color:#1a0804;font-weight:900}.nameBox{max-width:520px;margin:auto;display:flex;flex-direction:column;gap:10px}
+.topbar{display:grid;grid-template-columns:104px 1fr 104px;align-items:start;gap:10px}.seal{width:104px;height:104px;border-radius:50%;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:1000;border:3px solid #ffce55;box-shadow:inset 0 -18px 28px #0004,0 7px 18px #0008}.challengeSeal{background:linear-gradient(#d0ff9e,#4d9a26);color:#082000}.testSeal{background:linear-gradient(#ffb1a9,#d83333);color:white}.sectionSeal{background:linear-gradient(#e4a13a,#8c4c12);color:white;font-size:14px;padding:8px}.timeCenter{text-align:center;font-size:clamp(46px,7vw,78px);font-weight:1000;line-height:.95}.status{display:block;margin:8px auto 0;padding:7px 10px;border-radius:999px;border:1px solid #ffd36aaa;background:#0005;font-size:clamp(17px,3vw,28px);color:#7cff26}
+.prompt{text-align:center;color:#ffb0c2;font-size:clamp(22px,4vw,40px);font-weight:1000;margin:10px}.question{border:2px solid #ffbe23dd;border-radius:18px;padding:18px;background:#0004;font-size:clamp(24px,4.2vw,44px);font-weight:1000;text-align:center;line-height:1.18}.answers{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}.ans{border:2px solid #ffd36a88;border-radius:18px;padding:12px 8px;background:#ffffff12;color:white;font-size:clamp(13px,2.3vw,20px);font-weight:1000;cursor:pointer;min-height:58px}.question strong{display:inline-block;padding:0 .18em;margin:0 .10em;border-bottom:.16em solid #ff6262;background:#ffd36a55;border-radius:.2em}.ans.correct{background:#78f0a033;border-color:var(--ok)}.ans.wrong{background:#ff525233;border-color:var(--bad)}.feedback{text-align:center;font-size:clamp(20px,4vw,34px);font-weight:1000;min-height:48px;margin:8px}.inlineFeedback{margin:0;min-height:58px;padding:8px 4px;display:flex;align-items:center;justify-content:center;line-height:1.12;font-size:clamp(14px,2.2vw,20px);overflow-wrap:anywhere}.ok{color:var(--ok)}.bad{color:var(--bad)}.result{text-align:center;font-size:22px;line-height:1.55}.cheat{border-color:#ff2f2f;background:linear-gradient(#5c0808,#170000)}.small{font-size:14px;color:var(--muted);text-align:center}
+@media(max-width:700px){.answers{grid-template-columns:repeat(2,minmax(0,1fr))}.inlineFeedback{font-size:13px;min-height:52px;padding:5px 2px}.ans{min-width:0;overflow-wrap:anywhere}.wrap{padding:6px}.card{padding:9px}.topbar{grid-template-columns:72px 1fr 72px;gap:4px}.seal{width:68px;height:68px;font-size:13px}.timeCenter{font-size:44px}.status{font-size:16px;padding:4px}.question{font-size:clamp(22px,6vw,34px);padding:10px}.answers{grid-template-columns:repeat(2,1fr);gap:8px}.ans{padding:13px}.row .btn{flex:1 1 140px}}
+
+.choiceRow{margin-top:12px}
+.ans[aria-pressed="true"]{outline:3px solid var(--gold);outline-offset:1px;background:#ffe5a0;color:#260f08}
+#confirm:disabled{opacity:.55;cursor:default}
+#fb{text-align:center}
+.answerResult{margin:12px auto;padding:10px 12px;border:2px solid currentColor;border-radius:14px;background:#1a0d0a}
+.answerResult strong{display:block;font-size:clamp(28px,6vw,48px);line-height:1.05;font-weight:1000}
+.answerResult span{display:block;margin-top:6px;color:var(--text);font-size:clamp(15px,3vw,20px);font-weight:750}
+#trainNext{margin:0 auto 12px}
+.token{display:inline-block;white-space:nowrap;margin-block:3px}
+.word{font:inherit;color:inherit;background:#0003;border:1px solid #ffd36a77;border-radius:7px;padding:2px 4px;cursor:pointer}
+.word[aria-pressed="true"]{background:var(--gold);color:#260f08;text-decoration:underline;text-underline-offset:.14em}
+.word.correctWord{background:var(--ok);color:#132a1a;text-decoration:underline;text-underline-offset:.14em}
+.word.wrongWord{background:var(--bad);color:#300c0c}
+.word:disabled{opacity:1}
+</style>
+</head>
+<body><div class="wrap" id="app"></div>
+<script>
+const SHEET_ID="1pkj1ISkzdtgNphGLGwakezT1WzHJxz-pv2OLnCmfnLk";
+const GAS_WEB_APP_URL="https://script.google.com/macros/s/AKfycbzrwi1N_f2ddRf2XsOLBtDEFmcxAdWPpW170_dtGNSXUl8vejZl1dhxkqMYhjdxVs8u/exec";
+const RESULTS_SHEET_URL="https://docs.google.com/spreadsheets/d/1pkj1ISkzdtgNphGLGwakezT1WzHJxz-pv2OLnCmfnLk/edit?usp=sharing";
+const SENTENCES = [
+  [{"id": 1, "sentence": "Po poradě, na níž se znovu hlasovalo, jsme odcházeli <strong>rozladění</strong>.", "type": "DK", "details": [], "nominal": true}],
+  [{"id": 2, "sentence": "Odpověď na první otázku <strong>byla přesvědčivá</strong> i pro porotu, ačkoli postrádala jediný ověřitelný údaj.", "type": "PR", "details": ["J"], "nominal": true}],
+  [{"id": 3, "sentence": "Do přeplněného sálu vstoupil řečník <strong>rozladěn</strong> potleskem, který patřil jeho soupeři.", "type": "DK", "details": [], "nominal": true}],
+  [{"id": 4, "sentence": "Po oznámení výsledků odcházeli členové poroty ze sálu <strong>překvapení</strong> nízkým počtem hlasů.", "type": "DK", "details": [], "nominal": true}],
+  [{"id": 5, "sentence": "Z jednání o podmínkách smlouvy se právník vrátil <strong>vyčerpaný</strong>, ale spokojený s výsledkem.", "type": "DK", "details": [], "nominal": true}],
+  [{"id": 6, "sentence": "Členové komise po přezkoumání rozpočtu označili předsedův postup za hazard a požádali <strong>právníka</strong> o stanovisko.", "type": "PT", "details": ["4"], "nominal": true}],
+  [{"id": 7, "sentence": "Dívka seděla u okna provizorní čekárny <strong>zamyšlená</strong>, zatímco se za sklem rozednívalo.", "type": "DK", "details": [], "nominal": true}],
+  [{"id": 8, "sentence": "Když jsme po bouřce obešli budovu, vrátili jsme se do dílny <strong>promrzlí</strong>.", "type": "DK", "details": [], "nominal": true}],
+  [{"id": 9, "sentence": "Redaktor <strong>se vrátil</strong> z jednání ponížený a dlouho s nikým nemluvil.", "type": "PR", "details": ["V"], "nominal": true}, {"id": 9, "sentence": "Redaktor se vrátil z jednání <strong>ponížený</strong> a dlouho s nikým nemluvil.", "type": "DK", "details": [], "nominal": true}],
+  [{"id": 10, "sentence": "Studenti po druhém čtení odložili text <strong>zcela</strong> zmateni množstvím odborných výrazů.", "type": "PU", "details": ["MI"], "nominal": true}, {"id": 10, "sentence": "Studenti po druhém čtení odložili text zcela <strong>zmateni</strong> množstvím odborných výrazů.", "type": "DK", "details": [], "nominal": true}],
+  [{"id": 11, "sentence": "Přestože celé kolo vedl, Vojtěch doběhl do cíle <strong>poslední</strong>.", "type": "DK", "details": [], "nominal": true}],
+  [{"id": 12, "sentence": "Pohřešovaného svědka našli policisté <strong>živého</strong> v opuštěné chatě za lomem.", "type": "DK", "details": [], "nominal": true}],
+  [{"id": 13, "sentence": "Včerejší bouře, která strhla několik komínů, poničila také <strong>střechu</strong> bývalé radnice.", "type": "PT", "details": ["4"], "nominal": true}],
+  [{"id": 14, "sentence": "Při zběžném čtení si překladatel nevšiml <strong>detailu</strong>, který měnil smysl výpovědi.", "type": "PT", "details": ["2"], "nominal": true}],
+  [{"id": 15, "sentence": "Učitel se v debatě vyhnul <strong>odpovědi</strong> na otázku, již host položil na závěr.", "type": "PT", "details": ["3"], "nominal": true}],
+  [{"id": 16, "sentence": "Turisté, které průvodce zavedl až na hřeben, obdivovali <strong>výhled</strong> na zatopené údolí, ale průvodce jim zakázal fotografovat.", "type": "PT", "details": ["4"], "nominal": true}, {"id": 16, "sentence": "Turisté, které průvodce zavedl až na hřeben, obdivovali výhled na zatopené údolí, ale průvodce jim <strong>zakázal</strong> fotografovat.", "type": "PR", "details": ["V"], "nominal": true}, {"id": 16, "sentence": "Turisté, které průvodce zavedl až na hřeben, obdivovali výhled na zatopené údolí, ale průvodce jim zakázal <strong>fotografovat</strong>.", "type": "PT", "details": [], "nominal": false}],
+  [{"id": 17, "sentence": "Vedoucí stavby <strong>se obával</strong> zdržení dodávky, protože předpověď slibovala další mrazy.", "type": "PR", "details": ["V"], "nominal": true}, {"id": 17, "sentence": "Vedoucí stavby se obával <strong>zdržení</strong> dodávky, protože předpověď slibovala další mrazy.", "type": "PT", "details": ["2"], "nominal": true}],
+  [{"id": 18, "sentence": "Komise projednala <strong>námitky</strong> obou vlastníků, ale své rozhodnutí odložila.", "type": "PT", "details": ["4"], "nominal": true}],
+  [{"id": 19, "sentence": "Děti se smály <strong>vysvětlení</strong>, které jim strýc nabídl místo omluvy.", "type": "PT", "details": ["3"], "nominal": true}],
+  [{"id": 20, "sentence": "Lékař doporučil <strong>pacientovi</strong> odpočinek, třebaže výsledky vyšetření vypadaly příznivě.", "type": "PT", "details": ["3"], "nominal": true}],
+  [{"id": 21, "sentence": "Ani po letech ředitel nezapomněl <strong>na radu</strong>, kterou dostal od svého předchůdce.", "type": "PT", "details": ["4"], "nominal": true}],
+  [{"id": 22, "sentence": "Zpráva, která dorazila na poslední chvíli, se týkala <strong>změny</strong> jednacího řádu.", "type": "PT", "details": ["2"], "nominal": true}],
+  [{"id": 23, "sentence": "Nikdo z přítomných nepochyboval <strong>o poctivosti</strong> svědka, pochybnosti však vyvolával jeho odhad času.", "type": "PT", "details": ["6"], "nominal": true}],
+  [{"id": 24, "sentence": "Reportér <strong>se spokojil</strong> s popisem události, který mu svědek poskytl před odjezdem.", "type": "PR", "details": ["V"], "nominal": true}, {"id": 24, "sentence": "Reportér se spokojil <strong>s popisem</strong> události, který mu svědek poskytl před odjezdem.", "type": "PT", "details": ["7"], "nominal": true}],
+  [{"id": 25, "sentence": "Na nádraží <strong>prý</strong> čekali cestující z posledního přípoje, který kvůli poruše nedorazil.", "type": "Z", "details": [], "nominal": true}, {"id": 25, "sentence": "Na nádraží prý čekali <strong>cestující</strong> z posledního přípoje, který kvůli poruše nedorazil.", "type": "PO", "details": ["R"], "nominal": true}],
+  [{"id": 26, "sentence": "Z výstavy odešli <strong>návštěvníci i pořadatelé</strong> teprve poté, co správce vypnul světla.", "type": "PO", "details": ["X"], "nominal": true, "prompt": "Urči druh zvýrazněného podmětu."}],
+  [{"id": 27, "sentence": "<strong>Rozhodnutí</strong> padlo po poradě, jejíž výsledek překvapil i zkušené členy komise.", "type": "PO", "details": ["H"], "nominal": true}],
+  [{"id": 28, "sentence": "<strong>Přiznat</strong> chybu před celým týmem bývá těžší než ji potají napravit.", "type": "PO", "details": ["R"], "nominal": false}],
+  [{"id": 29, "sentence": "Poté, co vedoucí ohlásil změnu programu, už <strong>mu</strong> nikdo neodporoval.", "type": "PT", "details": ["3"], "nominal": true}],
+  [{"id": 30, "sentence": "Veřejnou debatu odmítli <strong>kandidáti</strong> obou stran, třebaže ještě ráno potvrzovali účast.", "type": "PO", "details": ["R"], "nominal": true}],
+  [{"id": 31, "sentence": "„Zaklepali na dveře kabinetu“, sotva jsem se vrátil z porady, ale než jsem otevřel, chodba ztichla.", "type": "PO", "details": ["N"], "nominal": true, "prompt": "Urči druh podmětu hlavní věty uvedené v uvozovkách.", "explanation": "Z tvaru „zaklepali“ poznáme 3. osobu množného čísla, z věty však nepoznáme, kdo zaklepal."}],
+  [{"id": 32, "sentence": "<strong>Rukopis</strong> objevený při inventuře archivu zaujal historiky, protože obsahoval neznámou mapu.", "type": "PO", "details": ["R"], "nominal": true}],
+  [{"id": 33, "sentence": "Po návratu z cest <strong>byl málomluvný</strong>, ačkoli doma obvykle vyprávěl celé hodiny.", "type": "PR", "details": ["J"], "nominal": true}],
+  [{"id": 34, "sentence": "Výsledky soutěže <strong>prý</strong> budou vyhlášeny zítra dopoledne, jakmile se vrátí předsedkyně poroty.", "type": "Z", "details": [], "nominal": true}, {"id": 34, "sentence": "Výsledky soutěže prý <strong>budou vyhlášeny</strong> zítra dopoledne, jakmile se vrátí předsedkyně poroty.", "type": "PR", "details": ["V"], "nominal": true}],
+  [{"id": 35, "sentence": "Jeho vysvětlení <strong>se stalo záminkou</strong> k odložení schůze, kterou už jednou přerušili.", "type": "PR", "details": ["J"], "nominal": true}],
+  [{"id": 36, "sentence": "Účastníci, kteří postoupili do finále, <strong>museli odevzdat</strong> formuláře do pátku.", "type": "PR", "details": ["M"], "nominal": true}, {"id": 36, "sentence": "Účastníci, kteří postoupili do finále, museli odevzdat formuláře <strong>do pátku</strong>.", "type": "PU", "details": ["C"], "nominal": true}],
+  [{"id": 37, "sentence": "Most přes řeku <strong>byl zpřístupněn</strong> veřejnosti ještě před dokončením prací na nábřeží.", "type": "PR", "details": ["V"], "nominal": true}],
+  [{"id": 38, "sentence": "Ten nápad <strong>nebyl špatný</strong>, jen vyžadoval zásah do rozpočtu, který už rada schválila.", "type": "PR", "details": ["J"], "nominal": true}],
+  [{"id": 39, "sentence": "Obloha nad městem <strong>se začala zatahovat</strong> právě ve chvíli, kdy se průvod vydal na cestu.", "type": "PR", "details": ["M"], "nominal": true}],
+  [{"id": 40, "sentence": "Kdyby moderátor nezasáhl, výklad <strong>by se protáhl</strong> až do pozdního večera.", "type": "PR", "details": ["V"], "nominal": true}],
+  [{"id": 41, "sentence": "Herec <strong>se stal symbolem</strong> generace, která do divadel přivedla nové publikum.", "type": "PR", "details": ["J"], "nominal": true}],
+  [{"id": 42, "sentence": "Odpověď <strong>nebyla přesná</strong>, protože svědek zaměnil okamžik odjezdu za čas příjezdu.", "type": "PR", "details": ["J"], "nominal": true}],
+  [{"id": 43, "sentence": "Dům <strong>s balkonem</strong> na rohu náměstí patřil rodině, o níž se zmiňuje městská kronika.", "type": "PK", "details": ["N", "H"], "nominal": true}],
+  [{"id": 44, "sentence": "Rozhovor odhalil <strong>nečekané</strong> souvislosti mezi dopisy, které se dosud zkoumaly odděleně.", "type": "PK", "details": ["S", "H"], "nominal": true}],
+  [{"id": 45, "sentence": "Uprostřed náměstí stála socha <strong>vojáka</strong>, jejíž autorství se podařilo ověřit teprve nedávno.", "type": "PK", "details": ["N", "H"], "nominal": true}],
+  [{"id": 46, "sentence": "Vzpomínka <strong>na mládí</strong> ho náhle dojala, když se vrátil do rodného města.", "type": "PK", "details": ["N", "H"], "nominal": true}],
+  [{"id": 47, "sentence": "Článek <strong>otištěný</strong> v regionálním tisku redaktor předal badatelům, kteří jej už dlouho marně hledali.", "type": "PK", "details": ["S", "R"], "nominal": true}],
+  [{"id": 48, "sentence": "V zadní síni visel obraz <strong>plný</strong> tlumených barev, o němž se návštěvníci přeli ještě u východu.", "type": "PK", "details": ["S", "R"], "nominal": true}],
+  [{"id": 49, "sentence": "Plán <strong>na obnovu</strong> mostu ztroskotal, jakmile se ukázalo, že původní pilíře nevydrží.", "type": "PK", "details": ["N", "R"], "nominal": true}],
+  [{"id": 50, "sentence": "Knihy <strong>bez obalu</strong> zůstaly na stole, zatímco svázané i nesvázané výtisky časopisu už knihovník odnesl.", "type": "PK", "details": ["N", "H"], "nominal": true}, {"id": 50, "sentence": "Knihy bez obalu zůstaly na stole, zatímco <strong>svázané i nesvázané</strong> výtisky časopisu už knihovník odnesl.", "type": "PK", "details": ["S", "H", "X"], "nominal": true, "prompt": "Urči vlastnosti zvýrazněného přívlastku."}],
+  [{"id": 51, "sentence": "O rozhodnutí <strong>přijatém</strong> jednomyslně se na jednání znovu mluvilo, protože je rada veřejně neobhájila.", "type": "PK", "details": ["S", "R"], "nominal": true}],
+  [{"id": 52, "sentence": "V zásuvce zůstal dopis <strong>od přítele</strong>, na který rodina narazila teprve při stěhování.", "type": "PK", "details": ["N", "H"], "nominal": true}],
+  [{"id": 53, "sentence": "Přednáška <strong>o vlivu</strong> baroka studenty zaujala, protože vyučující přinesl dosud neznámé fotografie.", "type": "PK", "details": ["N", "R"], "nominal": true}],
+  [{"id": 54, "sentence": "Návrh <strong>na změnu</strong> pravidel vyvolal spor, který pokračoval i po skončení schůze.", "type": "PK", "details": ["N", "R"], "nominal": true}],
+  [{"id": 55, "sentence": "Z jednání odešel <strong>před hlasováním</strong>, ale své stanovisko nechal předsedovi v obálce.", "type": "PU", "details": ["C"], "nominal": true}],
+  [{"id": 56, "sentence": "<strong>Snad</strong> se posel vrátí před setměním, pokud nebude cesta přes průsmyk zavátá.", "type": "Z", "details": [], "nominal": true}, {"id": 56, "sentence": "Snad se posel vrátí <strong>před setměním</strong>, pokud nebude cesta přes průsmyk zavátá.", "type": "PU", "details": ["C"], "nominal": true}],
+  [{"id": 57, "sentence": "Na rozhodnutí, zda dostane náhradní termín, čekal <strong>hodinu</strong>, ale času mezitím ubývalo.", "type": "PU", "details": ["C"], "nominal": true}, {"id": 57, "sentence": "Na rozhodnutí, zda dostane náhradní termín, čekal hodinu, ale <strong>času</strong> mezitím ubývalo.", "type": "PO", "details": ["G"], "nominal": true}],
+  [{"id": 58, "sentence": "Zápis nám sekretářka pošle <strong>po zkoušce</strong>, kterou má na starosti místo kolegyně.", "type": "PU", "details": ["C"], "nominal": true}],
+  [{"id": 59, "sentence": "Na cestu <strong>se vydali</strong> za úsvitu, aby stihli přívoz ještě před nástupem větru.", "type": "PR", "details": ["V"], "nominal": true}, {"id": 59, "sentence": "Na cestu se vydali <strong>za úsvitu</strong>, aby stihli přívoz ještě před nástupem větru.", "type": "PU", "details": ["C"], "nominal": true}],
+  [{"id": 60, "sentence": "Když se jednání protáhlo, čekal jsem <strong>u okna</strong> a sledoval nákladní auta na dvoře.", "type": "PU", "details": ["L"], "nominal": true}],
+  [{"id": 61, "sentence": "Před začátkem prohlídky stál průvodce <strong>před domem</strong>, jehož majitel zásadně nepouštěl návštěvníky dovnitř.", "type": "PU", "details": ["L"], "nominal": true}],
+  [{"id": 62, "sentence": "Zatímco na břehu probíhalo pátrání, děti se schovaly <strong>pod mostem</strong> a čekaly na smluvené znamení.", "type": "PU", "details": ["L"], "nominal": true}],
+  [{"id": 63, "sentence": "Knihu <strong>polož</strong> na stůl, až si opíšeš označené pasáže do sešitu.", "type": "PR", "details": ["V"], "nominal": true}, {"id": 63, "sentence": "Knihu polož <strong>na stůl</strong>, až si opíšeš označené pasáže do sešitu.", "type": "PU", "details": ["L"], "nominal": true}],
+  [{"id": 64, "sentence": "<strong>Teprve</strong> při čtení zápisu jsem pochopil, proč se potkali ve městě, kde je nikdo z kolegů neznal.", "type": "Z", "details": [], "nominal": true}, {"id": 64, "sentence": "Teprve při čtení zápisu jsem pochopil, proč <strong>se potkali</strong> ve městě, kde je nikdo z kolegů neznal.", "type": "PR", "details": ["V"], "nominal": true}, {"id": 64, "sentence": "Teprve při čtení zápisu jsem pochopil, proč se potkali <strong>ve městě</strong>, kde je nikdo z kolegů neznal.", "type": "PU", "details": ["L"], "nominal": true}],
+  [{"id": 65, "sentence": "Na otázku, kterou nečekal, přesto odpověděl <strong>bez zaváhání</strong>, jako by si ji doma nacvičil.", "type": "PU", "details": ["Z"], "nominal": true}],
+  [{"id": 66, "sentence": "Ačkoli mu dali mikrofon, <strong>přece</strong> mluvil tiše, aby nepřehlušil tlumočníka ve vedlejší místnosti.", "type": "Z", "details": [], "nominal": true}, {"id": 66, "sentence": "Ačkoli mu dali mikrofon, přece mluvil <strong>tiše</strong>, aby nepřehlušil tlumočníka ve vedlejší místnosti.", "type": "PU", "details": ["Z"], "nominal": true}],
+  [{"id": 67, "sentence": "Kdo zná okolnosti jednání, připustí, že předseda jednal <strong>uvážlivě</strong>, když hlasování odložil.", "type": "PU", "details": ["Z"], "nominal": true}],
+  [{"id": 68, "sentence": "Student pracoval <strong>soustředěně</strong> i ve chvíli, kdy ostatní začali balit pomůcky.", "type": "PU", "details": ["Z"], "nominal": true}],
+  [{"id": 69, "sentence": "Své stanovisko vysvětlila <strong>s jistotou</strong>, třebaže ji o změně pořadu nikdo neinformoval.", "type": "PU", "details": ["Z"], "nominal": true}],
+  [{"id": 70, "sentence": "<strong>Kvůli nemoci</strong> svědka zrušili jednání, od něhož si obžalovaný sliboval rychlé vyřešení sporu.", "type": "PU", "details": ["P"], "nominal": true}],
+  [{"id": 71, "sentence": "Projekt ztroskotal <strong>pro nedostatek</strong> peněz, přestože rada původně slíbila finanční podporu.", "type": "PU", "details": ["P"], "nominal": true}],
+  [{"id": 72, "sentence": "Svědek odešel <strong>ze strachu</strong> před odvetou člověka, jehož poznal na fotografii.", "type": "PU", "details": ["P"], "nominal": true}],
+  [{"id": 73, "sentence": "<strong>Asi</strong> mlčel z opatrnosti, protože chtěl znát výsledek tajného hlasování.", "type": "Z", "details": [], "nominal": true}, {"id": 73, "sentence": "Asi mlčel <strong>z opatrnosti</strong>, protože chtěl znát výsledek tajného hlasování.", "type": "PU", "details": ["P"], "nominal": true}],
+  [{"id": 74, "sentence": "Závodník <strong>se zastavil</strong> z únavy až v úseku, kde už ostatní zrychlovali.", "type": "PR", "details": ["V"], "nominal": true}, {"id": 74, "sentence": "Závodník se zastavil <strong>z únavy</strong> až v úseku, kde už ostatní zrychlovali.", "type": "PU", "details": ["P"], "nominal": true}],
+  [{"id": 75, "sentence": "Vyjednavač přišel <strong>jednat</strong>, ale protistrana odmítla předložit svůj návrh.", "type": "PU", "details": ["U"], "nominal": false}],
+  [{"id": 76, "sentence": "Když zjistil, že se závora nedá otevřít, doběhl k hlídači <strong>pro pomoc</strong>.", "type": "PU", "details": ["U"], "nominal": true}],
+  [{"id": 77, "sentence": "Do Olomouce odjela <strong>na zkoušku</strong>, aby ji komise mohla posoudit ještě před uzavřením přijímacího řízení.", "type": "PU", "details": ["U"], "nominal": true}],
+  [{"id": 78, "sentence": "Věděl, že knihovna brzy zavře, a tak se tam vrátil <strong>pro knihu</strong>, kterou si ráno objednal.", "type": "PU", "details": ["U"], "nominal": true}],
+  [{"id": 79, "sentence": "Když se ukázalo, že hosté přijedou dřív, odešel do obchodu naproti <strong>nakoupit</strong>.", "type": "PU", "details": ["U"], "nominal": false}],
+  [{"id": 80, "sentence": "<strong>Bez pomoci</strong> by úkol nedokončil, i kdyby na něm pracoval celou noc.", "type": "PU", "details": ["K"], "nominal": true}],
+  [{"id": 81, "sentence": "<strong>Při dostatku</strong> času by překladatel přečetl i poznámky, na které autor v dopise nepřímo odkazuje.", "type": "PU", "details": ["K"], "nominal": true}],
+  [{"id": 82, "sentence": "<strong>Bez registrace</strong> se do systému nedostanete, ani kdybyste měli platný průkaz.", "type": "PU", "details": ["K"], "nominal": true}],
+  [{"id": 83, "sentence": "<strong>Bez přípravy</strong> by své závěry neobhájil před komisí, v níž zasedali jeho dlouholetí kritici.", "type": "PU", "details": ["K"], "nominal": true}],
+  [{"id": 84, "sentence": "<strong>Bez vybavení</strong> do jeskyně nesestoupíme, i kdyby se průvodce zaručil za bezpečnost trasy.", "type": "PU", "details": ["K"], "nominal": true}],
+  [{"id": 85, "sentence": "<strong>Navzdory dešti</strong> přišli i diváci, kteří měli místa v nekryté části hlediště.", "type": "PU", "details": ["D"], "nominal": true}],
+  [{"id": 86, "sentence": "<strong>Přes obtíže</strong> s financováním archiv dokončil digitalizaci fondu, po němž badatelé dlouho volali.", "type": "PU", "details": ["D"], "nominal": true}],
+  [{"id": 87, "sentence": "<strong>Navzdory únavě</strong> pokračovala v překladu, protože nakladatel posunul termín odevzdání.", "type": "PU", "details": ["D"], "nominal": true}],
+  [{"id": 88, "sentence": "Turisté sešli po venkovním schodišti <strong>navzdory varování</strong> správce, že některé stupně jsou uvolněné.", "type": "PU", "details": ["D"], "nominal": true}],
+  [{"id": 89, "sentence": "<strong>Přes překážky</strong> na přístupové cestě přivezli materiál, který byl nutný k opravě hráze.", "type": "PU", "details": ["D"], "nominal": true}],
+  [{"id": 90, "sentence": "Překladatel pracoval <strong>nezvykle</strong> rychle, ačkoli část pramenů byla dosud nepřístupná.", "type": "PU", "details": ["MI"], "nominal": true}],
+  [{"id": 91, "sentence": "Po výslechu byl svědek <strong>zcela</strong> vyčerpaný, takže ho museli doprovodit k autu.", "type": "PU", "details": ["MI"], "nominal": true}],
+  [{"id": 92, "sentence": "Při čtení protokolu mluvil <strong>příliš</strong> hlasitě, a tak ho předseda několikrát přerušil.", "type": "PU", "details": ["MI"], "nominal": true}],
+  [{"id": 93, "sentence": "<strong>Kéž</strong> by se porotkyně, která vedla předchozí jednání, ještě k té námitce vyjádřila.", "type": "Z", "details": [], "nominal": true}],
+  [{"id": 94, "sentence": "Výsledek zkoušky ho <strong>velmi</strong> překvapil, protože při přípravě vycházel z neúplných údajů.", "type": "PU", "details": ["MI"], "nominal": true}],
+  [{"id": 95, "sentence": "Beze slova se zastavila <strong>na okamžik</strong> u výlohy, v níž zahlédla první vydání svého románu.", "type": "PU", "details": ["C"], "nominal": true}],
+  [{"id": 96, "sentence": "Rozhovor pokračoval <strong>v kabinetě</strong>, kam ředitel pozval také svědky incidentu.", "type": "PU", "details": ["L"], "nominal": true}],
+  [{"id": 97, "sentence": "Na kritiku reagoval <strong>s klidem</strong>, který jeho soupeře vyvedl z rovnováhy.", "type": "PU", "details": ["Z"], "nominal": true}],
+  [{"id": 98, "sentence": "<strong>Prý</strong> se odpověď opozdila kvůli chybě v doručovacím systému, za který zodpovídal externí dodavatel.", "type": "Z", "details": [], "nominal": true}, {"id": 98, "sentence": "Prý se odpověď opozdila <strong>kvůli chybě</strong> v doručovacím systému, za který zodpovídal externí dodavatel.", "type": "PU", "details": ["P"], "nominal": true}],
+  [{"id": 99, "sentence": "<strong>Odborníci</strong> z muzea posoudili nové městské návrhy a vrátili je k přepracování.", "type": "PO", "details": ["R"], "nominal": true}, {"id": 99, "sentence": "Odborníci z muzea posoudili nové <strong>městské</strong> návrhy a vrátili je k přepracování.", "type": "PK", "details": ["S", "P"], "nominal": true, "prompt": "Urči vlastnosti zvýrazněného přívlastku i jeho vztah k sousednímu přívlastku."}],
+  [{"id": 100, "sentence": "<strong>Vytrvat</strong> v jednání s vlastníkem, který stále mění podmínky, není samozřejmé.", "type": "PO", "details": ["R"], "nominal": false}],
+  [{"id": 101, "sentence": "Po dvou neúspěšných pokusech <strong>se museli vrátit</strong> k výpočtu, na němž závisel celý návrh.", "type": "PR", "details": ["M"], "nominal": true}],
+  [{"id": 102, "sentence": "Obě redaktorky, které uzávěrku zmeškaly, dorazily do tiskárny <strong>udýchané</strong>.", "type": "DK", "details": [], "nominal": true}],
+  [{"id": 103, "sentence": "Teprve když předseda odešel, <strong>rada</strong> městské části přerušila jednání.", "type": "PO", "details": ["R"], "nominal": true}],
+  [{"id": 104, "sentence": "Delegace se vzpírala <strong>rozhodnutí</strong> vedení, ačkoli už bylo zveřejněno.", "type": "PT", "details": ["3"], "nominal": true}],
+  [{"id": 105, "sentence": "<strong>Cožpak</strong> jste v dopise přehlédli datum, které úředník podtrhl?", "type": "Z", "details": [], "nominal": true}],
+  [{"id": 106, "sentence": "V protokolu zůstala poznámka <strong>o zamítnutí</strong> žádosti, již komise projednala v neveřejném jednání.", "type": "PK", "details": ["N", "R"], "nominal": true}],
+  [{"id": 107, "sentence": "Technici zůstanou v budově <strong>do půlnoci</strong>, aby stihli obnovit spojení s dispečinkem.", "type": "PU", "details": ["C"], "nominal": true}],
+  [{"id": 108, "sentence": "Záznam, který měl spor ukončit, <strong>byl smazán</strong> při přenosu do nové databáze.", "type": "PR", "details": ["V"], "nominal": true}],
+  [{"id": 109, "sentence": "Když se venkovní dveře konečně otevřely, návštěvník vstoupil na chodbu <strong>promrzlý</strong> po hodině čekání.", "type": "DK", "details": [], "nominal": true}],
+  [{"id": 110, "sentence": "Studenti <strong>kvůli výpadku</strong> proudu nedokončili měření, přesto stihli odevzdat jeho první část.", "type": "PU", "details": ["P"], "nominal": true}],
+  [{"id": 111, "sentence": "Předsedkyně <strong>se stala garantkou</strong> projektu, který univerzita původně odmítla financovat.", "type": "PR", "details": ["J"], "nominal": true}],
+  [{"id": 112, "sentence": "<strong>Při rovnosti</strong> hlasů rozhodne předseda, jinak platí výsledek tajného hlasování.", "type": "PU", "details": ["K"], "nominal": true}],
+  [{"id": 113, "sentence": "<strong>Ať</strong> už kurýr konečně dorazí s listinou, kterou potřebujeme k podpisu smlouvy!", "type": "Z", "details": [], "nominal": true}],
+  [{"id": 114, "sentence": "Na nádvoří bývalé továrny stála dílna <strong>s kovárnou</strong>, jejíž vybavení převzalo muzeum.", "type": "PK", "details": ["N", "H"], "nominal": true}],
+  [{"id": 115, "sentence": "Průzkumníci procházeli <strong>roklemi</strong>, protože značená stezka už byla pod vodou.", "type": "PU", "details": ["L"], "nominal": true}],
+  [{"id": 116, "sentence": "Soudce ani po opakovaném dotazu neporozuměl <strong>tomu</strong>, co svědek míní změnou trasy.", "type": "PT", "details": ["3"], "nominal": true}],
+  [{"id": 117, "sentence": "Ačkoli se rozsvítila všechna světla, <strong>nikdo</strong> se nepohnul, dokud režisér nedal znamení.", "type": "PO", "details": ["H"], "nominal": true}],
+  [{"id": 118, "sentence": "Povodeň poškodila <strong>středověké</strong> sklepy, do nichž město uložilo část archeologických nálezů.", "type": "PK", "details": ["S", "H"], "nominal": true}],
+  [{"id": 119, "sentence": "Závodnice převzala medaili <strong>dojatá</strong> potleskem, který nepřestával ani při odchodu z pódia.", "type": "DK", "details": [], "nominal": true}],
+  [{"id": 120, "sentence": "<strong>Prý</strong> se ve sklepě uchoval plán, podle něhož se přestavoval celý dům.", "type": "Z", "details": [], "nominal": true}],
+  [{"id": 121, "sentence": "Studentka dokázala namítaný rozpor vysvětlit <strong>bez váhání</strong>, i když otázku slyšela poprvé.", "type": "PU", "details": ["Z"], "nominal": true}],
+  [{"id": 122, "sentence": "Dědicové <strong>se začali přít</strong> o sbírku, kterou jejich otec odkázal veřejnosti.", "type": "PR", "details": ["M"], "nominal": true}],
+  [{"id": 123, "sentence": "Jana ani po výměně vedení <strong>o pověření</strong> nepožádala, protože chtěla svou práci dokončit v terénu.", "type": "PT", "details": ["4"], "nominal": true}],
+  [{"id": 124, "sentence": "Geodet vyrazil do terénu <strong>zaměřit</strong> hranice pozemků, o nichž se vedl letitý spor.", "type": "PU", "details": ["U"], "nominal": false}],
+  [{"id": 125, "sentence": "Lyžaře přivezli do nemocnice <strong>podchlazeného</strong>, protože před příletem vrtulníku dlouho čekal ve sněhu.", "type": "DK", "details": [], "nominal": true}],
+  [{"id": 126, "sentence": "<strong>Po skončení</strong> aukce pořadatelé sečetli výtěžek, který měl pokrýt opravu varhan.", "type": "PU", "details": ["C"], "nominal": true}],
+  [{"id": 127, "sentence": "Předsedkyně <strong>s ním</strong> nesouhlasila, protože jeho návrh opomíjel výdaje uvedené v příloze.", "type": "PT", "details": ["7"], "nominal": true}],
+  [{"id": 128, "sentence": "<strong>Trpělivosti</strong> postupně ubývalo i lidem, kteří zprvu žádali, aby debata pokračovala.", "type": "PO", "details": ["G"], "nominal": true}],
+  [{"id": 129, "sentence": "Archivářku překvapil rukopis <strong>opatřený</strong> dvěma odlišnými pečetěmi, protože jiný takový ve sbírce neměla.", "type": "PK", "details": ["S", "R"], "nominal": true}],
+  [{"id": 130, "sentence": "<strong>Nepatrně</strong> pootevřel dveře, aby slyšel, co se v čekárně děje.", "type": "PU", "details": ["MI"], "nominal": true}],
+  [{"id": 131, "sentence": "<strong>Kéž</strong> se podaří zachránit alespoň ty zápisy, jejichž kopie se nedochovaly.", "type": "Z", "details": [], "nominal": true}],
+  [{"id": 132, "sentence": "Po opravě se nákladní vlaky vrátí <strong>na trať</strong>, po níž dříve jezdily jen osobní soupravy.", "type": "PU", "details": ["L"], "nominal": true}],
+  [{"id": 133, "sentence": "<strong>Přiznání</strong> řidiče změnilo průběh vyšetřování, které už policie chtěla uzavřít.", "type": "PO", "details": ["R"], "nominal": true}],
+  [{"id": 134, "sentence": "Hydrolog předem upozornil <strong>na nebezpečí</strong> sesuvu, ale jeho zprávu zastupitelé dostali až po hlasování.", "type": "PT", "details": ["4"], "nominal": true}],
+  [{"id": 135, "sentence": "Kapitolu <strong>doplněnou</strong> několika odkazy korektorka četla znovu, protože zdroje potřebovala ověřit.", "type": "PK", "details": ["S", "R"], "nominal": true}],
+  [{"id": 136, "sentence": "Účetní musela listinu přepsat <strong>pro nesoulad</strong> údajů, na který upozornil auditor.", "type": "PU", "details": ["P"], "nominal": true}],
+  [{"id": 137, "sentence": "Hosté v nouzovém přístřešku <strong>byli vděční</strong> za každou deku, kterou horolezci přinesli.", "type": "PR", "details": ["J"], "nominal": true}],
+  [{"id": 138, "sentence": "<strong>Za souhlasu</strong> vlastníka se průzkum může rozšířit i na dvůr, který leží za zdí.", "type": "PU", "details": ["K"], "nominal": true}],
+  [{"id": 139, "sentence": "O tom, zda se most smí otevřít, <strong>teprve</strong> rozhodne zátěžová zkouška, k níž město přizvalo nezávislé odborníky.", "type": "Z", "details": [], "nominal": true}],
+  [{"id": 140, "sentence": "Na práci v archivu <strong>si zvykl</strong> během léta, kdy měl přístup i do dosud uzavřených depozitářů.", "type": "PR", "details": ["V"], "nominal": true}],
+  [{"id": 141, "sentence": "Stará silnice vedla <strong>podél hradby</strong>, z níž se zachovaly jen kamenné základy.", "type": "PU", "details": ["L"], "nominal": true}],
+  [{"id": 142, "sentence": "Restaurátoři se ani po druhé prohlídce nezřekli <strong>nároku</strong> na doplatek, jehož výši město zpochybnilo.", "type": "PT", "details": ["2"], "nominal": true}],
+  [{"id": 143, "sentence": "V návrhu se počítalo s novou <strong>železniční</strong> zastávkou, jejíž stavba by si vyžádala přeložku silnice.", "type": "PK", "details": ["S", "P"], "nominal": true, "prompt": "Urči vlastnosti zvýrazněného přívlastku i jeho vztah k sousednímu přívlastku."}],
+  [{"id": 144, "sentence": "Mluvčí nezveřejnil výsledek <strong>navzdory žádostem</strong> reportérů, kteří na něj čekali před budovou.", "type": "PU", "details": ["D"], "nominal": true}],
+  [{"id": 145, "sentence": "Po nečekaném poplachu vyběhla sekretářka z kanceláře <strong>vyděšená</strong> hlukem na chodbě.", "type": "DK", "details": [], "nominal": true}],
+  [{"id": 146, "sentence": "Chlapec odbočil do vedlejší ulice <strong>pro léky</strong>, jež měl lékárník předem připravené.", "type": "PU", "details": ["U"], "nominal": true}],
+  [{"id": 147, "sentence": "<strong>Podpisy</strong> obou svědků chyběly na kopii, kterou komise dostala k posouzení.", "type": "PO", "details": ["R"], "nominal": true}],
+  [{"id": 148, "sentence": "Po dokončení průzkumu <strong>budeme porovnávat</strong> údaje z obou měření, abychom vyloučili chybu přístroje.", "type": "PR", "details": ["V"], "nominal": true}],
+  [{"id": 149, "sentence": "Pracovník úřadu se jen zběžně zmínil <strong>o stížnosti</strong> souseda, jejíž kopii nám slíbil zaslat.", "type": "PT", "details": ["6"], "nominal": true}],
+  [{"id": 150, "sentence": "<strong>Ani</strong> předsedkyně přitom nevěděla, kdo změnil pořadí příspěvků.", "type": "Z", "details": [], "nominal": true}],
+  [{"id": 151, "sentence": "Nákres <strong>z archivu</strong> pomohl projektantům rozlišit původní zdivo od novější přístavby.", "type": "PK", "details": ["N", "H"], "nominal": true}],
+  [{"id": 152, "sentence": "Příběh přednesla <strong>zpaměti</strong>, třebaže z něj před vystoupením vypustila celou závěrečnou scénu.", "type": "PU", "details": ["Z"], "nominal": true}],
+  [{"id": 153, "sentence": "Výpravčí stáhl závoru <strong>před průjezdem</strong> expresu, na jehož palubě cestovala početná delegace.", "type": "PU", "details": ["C"], "nominal": true}],
+  [{"id": 154, "sentence": "Svědci <strong>se nesměli radit</strong>, dokud soudce nevyslechl všechny, kteří výměnu listin pozorovali.", "type": "PR", "details": ["M"], "nominal": true}],
+  [{"id": 155, "sentence": "Statik se <strong>jim</strong> při průchodu stavbou vyhnul, protože v úzké chodbě nebylo dost místa.", "type": "PT", "details": ["3"], "nominal": true}],
+  [{"id": 156, "sentence": "Redaktor uveřejnil dopis <strong>adresovaný</strong> bývalému starostovi, když se mu podařilo ověřit podpis.", "type": "PK", "details": ["S", "R"], "nominal": true}],
+  [{"id": 157, "sentence": "Zkouška skončila <strong>naprosto</strong> nečekaně, protože předseda poroty musel přerušit přenos.", "type": "PU", "details": ["MI"], "nominal": true}],
+  [{"id": 158, "sentence": "Výprava, o níž jsme večer slyšeli v rádiu, se vrátila <strong>nezraněná</strong>.", "type": "DK", "details": [], "nominal": true}],
+  [{"id": 159, "sentence": "<strong>Při ztrátě</strong> průkazu se do budovy dostaneš jen s doprovodem, který ti zajistí služba na vrátnici.", "type": "PU", "details": ["K"], "nominal": true}],
+  [{"id": 160, "sentence": "Děti ze sousední třídy se vypravily do knihovny <strong>vyhledat</strong> původní vydání románu.", "type": "PU", "details": ["U"], "nominal": false}],
+  [{"id": 161, "sentence": "<strong>Copak</strong> si někdo opravdu myslí, že tuto závadu vyřešíme jediným telefonátem?", "type": "Z", "details": [], "nominal": true}],
+  [{"id": 162, "sentence": "Budova <strong>pozbyla</strong> původního významu v době, kdy se těžba přesunula na opačný břeh řeky.", "type": "PR", "details": ["V"], "nominal": true}],
+  [{"id": 163, "sentence": "O posudku, který dostal až po uzávěrce, se <strong>pisatel</strong> článku dozvěděl od korektorky.", "type": "PO", "details": ["R"], "nominal": true}],
+  [{"id": 164, "sentence": "Zastupitelé přestali věřit <strong>odhadům</strong> zhotovitele, jakmile se ukázalo, že nezahrnují odvoz suti.", "type": "PT", "details": ["3"], "nominal": true}],
+  [{"id": 165, "sentence": "Opraváři došli <strong>k náspu</strong>, odkud chtěli sledovat, jak se souprava chová při rozjezdu.", "type": "PU", "details": ["L"], "nominal": true}],
+  [{"id": 166, "sentence": "Studenti <strong>přes nesouhlas</strong> vedení školy setkání uspořádali, protože už pozvali hosty z jiných měst.", "type": "PU", "details": ["D"], "nominal": true}],
+  [{"id": 167, "sentence": "Delegát požádal o záznam <strong>ze schůze</strong>, na níž se rozhodlo o přesunu termínu.", "type": "PK", "details": ["N", "H"], "nominal": true}],
+  [{"id": 168, "sentence": "Když se dav rozešel, vrátili se dobrovolníci k pořadatelům <strong>otřesení</strong> tím, co se stalo u zábradlí.", "type": "DK", "details": [], "nominal": true}],
+  [{"id": 169, "sentence": "Ředitel se probíral <strong>jimi</strong> až večer, kdy už autory zaslaných žádostí nemohl zastihnout.", "type": "PT", "details": ["7"], "nominal": true}],
+  [{"id": 170, "sentence": "<strong>Pečlivě</strong> opsaný odstavec redaktorka vyškrtla, až když zjistila, že údaje zazněly už v úvodu.", "type": "PU", "details": ["Z"], "nominal": true}],
+  [{"id": 171, "sentence": "I po třetím pokusu <strong>selhal</strong> přístroj stejně jako ráno, a proto ho z laboratoře poslali k opravě.", "type": "PR", "details": ["V"], "nominal": true}],
+  [{"id": 172, "sentence": "<strong>Ať</strong> se každému po návratu dostane slova, než začneme o návrhu hlasovat!", "type": "Z", "details": [], "nominal": true}],
+  [{"id": 173, "sentence": "Štítek <strong>připevněný</strong> k zadní stěně skříně určoval původ nábytku, který restaurátorka právě odsunula.", "type": "PK", "details": ["S", "R"], "nominal": true}],
+  [{"id": 174, "sentence": "Účastníci zrušili výstup <strong>kvůli námraze</strong>, která v noci pokryla celý severní svah.", "type": "PU", "details": ["P"], "nominal": true}],
+  [{"id": 175, "sentence": "<strong>Přepsat</strong> protokol podle originálu zabralo více času, než předpokládal vedoucí směny.", "type": "PO", "details": ["R"], "nominal": true}],
+  [{"id": 176, "sentence": "Obhájkyně o nové listině informovala <strong>znalce</strong>, jenž měl druhý den vypovídat před soudem.", "type": "PT", "details": ["4"], "nominal": true}],
+  [{"id": 177, "sentence": "Přestože nesouhlasil s výsledkem, podepsal protokol <strong>bez odporu</strong> a odešel postranním vchodem.", "type": "PU", "details": ["Z"], "nominal": true}],
+  [{"id": 178, "sentence": "Vlak z druhého nástupiště <strong>měl odjet</strong> v šest, jenže kvůli poruše výhybky musel čekat před tunelem.", "type": "PR", "details": ["M"], "nominal": true}],
+  [{"id": 179, "sentence": "Na záběru z dronu byla vidět hráz <strong>proražená</strong> povodní, po níž obec požádala o státní pomoc.", "type": "PK", "details": ["S", "R"], "nominal": true}],
+  [{"id": 180, "sentence": "Nevěděl, jestli <strong>ji</strong> někdo upozornil na změnu pravidel, která vstoupila v platnost po uzávěrce.", "type": "PT", "details": ["4"], "nominal": true}],
+  [{"id": 181, "sentence": "Sbírka jízdenek <strong>byla neúplná</strong>, protože se při stěhování ztratila jedna z krabic.", "type": "PR", "details": ["J"], "nominal": true}],
+  [{"id": 182, "sentence": "Zástupce továrny přišel <strong>ukázat</strong> vzorky komisi, která rozhodovala o zavedení slitiny do výroby.", "type": "PU", "details": ["U"], "nominal": false}],
+  [{"id": 183, "sentence": "<strong>Bez podpisu</strong> se smlouva nepředloží ke schválení, i kdyby se obě strany shodly na všech podmínkách.", "type": "PU", "details": ["K"], "nominal": true}],
+  [{"id": 184, "sentence": "<strong>Snad</strong> se do zápisu doplní i stanovisko lidí, kteří se museli připojit na dálku.", "type": "Z", "details": [], "nominal": true}],
+  [{"id": 185, "sentence": "Tiskárna zůstala otevřená <strong>po uzávěrce</strong>, jelikož autor slíbil dodat poslední mapu ještě téhož večera.", "type": "PU", "details": ["C"], "nominal": true}],
+  [{"id": 186, "sentence": "Na nábřeží přistáli <strong>veslaři i rozhodčí</strong>, jakmile se přes řeku přehnala bouřka.", "type": "PO", "details": ["X"], "nominal": true, "prompt": "Urči druh zvýrazněného podmětu."}],
+  [{"id": 187, "sentence": "Převozník přišel na schůzi <strong>převlečený</strong> za rybáře, aby ho přítomní na první pohled nepoznali.", "type": "DK", "details": [], "nominal": true}],
+  [{"id": 188, "sentence": "Ihned po schůzi se sekretářka přesvědčila <strong>o správnosti</strong> přílohy, kterou jí poslal právník.", "type": "PT", "details": ["6"], "nominal": true}],
+  [{"id": 189, "sentence": "Na starostovu poznámku odpověděla <strong>mimořádně</strong> stručně, neboť se ho nechtěla před hosty dotknout.", "type": "PU", "details": ["MI"], "nominal": true}],
+  [{"id": 190, "sentence": "Na ulici ležela kresba <strong>bez podpisu</strong>, kterou tam zřejmě odnesl vítr z otevřeného okna.", "type": "PK", "details": ["N", "H"], "nominal": true}],
+  [{"id": 191, "sentence": "Odpoledne už <strong>světla</strong> valem ubývalo, proto výzkumníci odložili snímkování skalních rytin.", "type": "PO", "details": ["G"], "nominal": true}],
+  [{"id": 192, "sentence": "Přepis dokončila <strong>navzdory poruše</strong> počítače, protože jí kolegyně půjčila svůj notebook.", "type": "PU", "details": ["D"], "nominal": true}],
+  [{"id": 193, "sentence": "Výkon přístroje <strong>byl nedostačující</strong> při plném zatížení, takže technici stroj vyměnili.", "type": "PR", "details": ["J"], "nominal": true}],
+  [{"id": 194, "sentence": "<strong>Nechť</strong> se k návrhu vyjádří každý, jehož podpis bude na konečné listině.", "type": "Z", "details": [], "nominal": true}],
+  [{"id": 195, "sentence": "Do ústavu doputoval úlomek <strong>s nápisem</strong>, jehož význam se badatelům podařilo určit až po letech.", "type": "PK", "details": ["N", "H"], "nominal": true}],
+  [{"id": 196, "sentence": "Prohlídka končila <strong>ve sklepení</strong>, kam se návštěvníci dostali po úzkém točitém schodišti.", "type": "PU", "details": ["L"], "nominal": true}],
+  [{"id": 197, "sentence": "<strong>Vždyť</strong> na stejnou nesrovnalost upozorňovala při prvním jednání i předsedkyně poroty!", "type": "Z", "details": [], "nominal": true}],
+  [{"id": 198, "sentence": "Kurátorka odmítla <strong>spolupracovat</strong>, dokud město neobjasnilo, kdo ponese odpovědnost za převoz sbírky.", "type": "PT", "details": [], "nominal": false}],
+  [{"id": 199, "sentence": "Soutěžící <strong>by předvedl</strong> i zařízení, které sám sestavil, kdyby mu pořadatelé poskytli delší čas.", "type": "PR", "details": ["V"], "nominal": true}],
+  [{"id": 200, "sentence": "„Přijeli pro zabavené listiny“, ale než jsem vyšel na dvůr, vůz už zmizel za bránou.", "type": "PO", "details": ["N"], "nominal": true, "prompt": "Urči druh podmětu hlavní věty uvedené v uvozovkách.", "explanation": "Tvar „přijeli“ je ve 3. osobě množného čísla. Ani z kontextu věty nelze určit, kdo přijel."}],
+  [{"id": 201, "sentence": "Komise <strong>se rozhodla</strong> až poté, co jí právníci vysvětlili dopady nového nařízení.", "type": "PR", "details": ["V"], "nominal": true}],
+  [{"id": 202, "sentence": "<strong>Copak</strong> se tím usnesením opravdu ruší i výjimka, kterou rada loni schválila?", "type": "Z", "details": [], "nominal": true}],
+  [{"id": 203, "sentence": "Z poškozeného článku se podařilo obnovit odstavec <strong>věnovaný</strong> sporu o vlastnictví pozemku.", "type": "PK", "details": ["S", "R"], "nominal": true}],
+  [{"id": 204, "sentence": "Pilot opustil kabinu <strong>nezraněný</strong>, třebaže záchranáři očekávali po tak prudkém přistání opak.", "type": "DK", "details": [], "nominal": true}],
+  [{"id": 205, "sentence": "<strong>Po odjezdu</strong> delegace se jednání vrátilo k návrhu, jehož autor se omluvil.", "type": "PU", "details": ["C"], "nominal": true}],
+  [{"id": 206, "sentence": "Vyšetřovatelé <strong>nemohli otevřít</strong> trezor, protože kód znala jen osoba uvedená v seznamu hostů.", "type": "PR", "details": ["M"], "nominal": true}],
+  [{"id": 207, "sentence": "Po první prohlídce se statička začala obávat <strong>sesuvu</strong> půdy pod nově položenou tratí.", "type": "PT", "details": ["2"], "nominal": true}],
+  [{"id": 208, "sentence": "V průjezdu ležely bedny <strong>bez víka</strong>, jejichž obsah se podařilo sepsat až ráno.", "type": "PK", "details": ["N", "H"], "nominal": true}],
+  [{"id": 209, "sentence": "Při rekonstrukci nehody technik pracoval <strong>neobyčejně</strong> pomalu, aby nepřehlédl žádnou změnu v záznamu.", "type": "PU", "details": ["MI"], "nominal": true}],
+  [{"id": 210, "sentence": "<strong>Kéž</strong> nám majitel zpřístupní i místnost, v níž se podle plánů kdysi nacházela knihovna.", "type": "Z", "details": [], "nominal": true}],
+  [{"id": 211, "sentence": "Před zahájením prací se zdokumentoval <strong>stav</strong> všech nosníků, které zasahují do staršího zdiva.", "type": "PO", "details": ["R"], "nominal": true}],
+  [{"id": 212, "sentence": "Děti vběhly <strong>do podloubí</strong>, protože se z mraků nad náměstím spustil prudký liják.", "type": "PU", "details": ["L"], "nominal": true}],
+  [{"id": 213, "sentence": "Archivářka doplnila inventář <strong>zpaměti</strong>, než se podařilo najít jediné dochované vydání katalogu.", "type": "PU", "details": ["Z"], "nominal": true}],
+  [{"id": 214, "sentence": "Ředitel <strong>jí</strong> předal originál smlouvy až po návratu z jednání, které se nečekaně protáhlo.", "type": "PT", "details": ["3"], "nominal": true}],
+  [{"id": 215, "sentence": "V protokolu zůstala zmínka <strong>o zrušení</strong> výběrového řízení, jež mělo původně skončit v květnu.", "type": "PK", "details": ["N", "R"], "nominal": true}],
+  [{"id": 216, "sentence": "Ačkoli strážci chodili po obou březích, pohřešovaný rybář se vrátil <strong>sám</strong>.", "type": "DK", "details": [], "nominal": true}],
+  [{"id": 217, "sentence": "Rada jednání odložila <strong>kvůli nepřítomnosti</strong> znalce, na jehož posudku závisel výsledek hlasování.", "type": "PU", "details": ["P"], "nominal": true}],
+  [{"id": 218, "sentence": "<strong>Nechť</strong> svoji verzi událostí uvede každý, koho se zápis přímo týká.", "type": "Z", "details": [], "nominal": true}],
+  [{"id": 219, "sentence": "Po rekonstrukci <strong>budeme vystavovat</strong> i exponáty, které dosud ležely v nepřístupném depozitáři.", "type": "PR", "details": ["V"], "nominal": true}],
+  [{"id": 220, "sentence": "<strong>Bez rezervace</strong> tě na večerní prohlídku nepustí, i kdyby se v sále nakonec uvolnilo několik míst.", "type": "PU", "details": ["K"], "nominal": true}],
+  [{"id": 221, "sentence": "Výsledky zkoušky <strong>byly neprůkazné</strong>, protože technici museli měření dvakrát přerušit.", "type": "PR", "details": ["J"], "nominal": true}],
+  [{"id": 222, "sentence": "Pěší hlídka se vydala <strong>pro posily</strong>, jakmile zjistila, že boční vchod nelze otevřít zevnitř.", "type": "PU", "details": ["U"], "nominal": true}],
+  [{"id": 223, "sentence": "Na návrh <strong>tajemníka</strong> přesunuli jednání do větší síně, kde se mohli usadit i zastupitelé z okolních obcí.", "type": "PK", "details": ["N", "H"], "nominal": true}],
+  [{"id": 224, "sentence": "Ještě před polednem horolezci <strong>sestoupili</strong> do údolí, kde na ně čekal vůz horské služby.", "type": "PR", "details": ["V"], "nominal": true}],
+  [{"id": 225, "sentence": "Všichni se <strong>výpovědi</strong> svědka dočkali až po přestávce, během níž doplnil podrobnosti o trase.", "type": "PT", "details": ["2"], "nominal": true}],
+  [{"id": 226, "sentence": "<strong>Navzdory protestům</strong> obyvatel byl průjezd otevřen, jakmile se podařilo odstranit poslední zábranu.", "type": "PU", "details": ["D"], "nominal": true}],
+  [{"id": 227, "sentence": "Ze zahrady se kočka vrátila <strong>promočená</strong>, ačkoli se před bouřkou schovala pod přístřeškem.", "type": "DK", "details": [], "nominal": true}],
+  [{"id": 228, "sentence": "Předsedkyně <strong>se stala mluvčí</strong> skupiny, kterou založili zástupci několika obcí.", "type": "PR", "details": ["J"], "nominal": true}],
+  [{"id": 229, "sentence": "Na poslední straně byl náčrt <strong>schodiště</strong>, podle něhož se podařilo obnovit vstup do věže.", "type": "PK", "details": ["N", "H"], "nominal": true}],
+  [{"id": 230, "sentence": "<strong>Ať</strong> už přijde někdo, kdo ví, jak po výpadku znovu spustit čtečku karet!", "type": "Z", "details": [], "nominal": true}],
+  [{"id": 231, "sentence": "Na zahradě kláštera přežily <strong>růže i levandule</strong>, přestože několik týdnů téměř nepršelo.", "type": "PO", "details": ["X"], "nominal": true, "prompt": "Urči druh zvýrazněného podmětu."}],
+  [{"id": 232, "sentence": "Výtisky uložili <strong>do skříně</strong>, jejíž zámek správce opravil během předchozí návštěvy.", "type": "PU", "details": ["L"], "nominal": true}],
+  [{"id": 233, "sentence": "Natěrač dokončil práci <strong>před setměním</strong>, aby stihl odnést vybavení ještě před uzavřením dvora.", "type": "PU", "details": ["C"], "nominal": true}],
+  [{"id": 234, "sentence": "Její pochybnost <strong>se týkala</strong> údaje, který přepisovatel doplnil tužkou.", "type": "PR", "details": ["V"], "nominal": true}],
+  [{"id": 235, "sentence": "Soused se <strong>o škodě</strong> na příjezdové cestě dozvěděl, až když ho kontaktovala pojišťovna.", "type": "PT", "details": ["6"], "nominal": true}],
+  [{"id": 236, "sentence": "Na schůzi vystoupil s návrhem <strong>připraveným</strong> dvěma nezávislými odborníky, kteří na projednání čekali už od léta.", "type": "PK", "details": ["S", "R"], "nominal": true}],
+  [{"id": 237, "sentence": "Výzkumníci přešli na druhý břeh <strong>odebrat</strong> vzorky, jež chtěli porovnat s výsledky minulého měření.", "type": "PU", "details": ["U"], "nominal": false}],
+  [{"id": 238, "sentence": "<strong>Snad</strong> nám vrátný dovolí počkat uvnitř, dokud nepřijde technik s náhradním klíčem.", "type": "Z", "details": [], "nominal": true}],
+  [{"id": 239, "sentence": "<strong>Odvahy</strong> mu postupně ubývalo, přestože ostatní už přešli po lávce na druhou stranu.", "type": "PO", "details": ["G"], "nominal": true}],
+  [{"id": 240, "sentence": "Reportér odpovídal <strong>úsečně</strong>, zatímco z vedlejšího sálu už zazníval potlesk.", "type": "PU", "details": ["Z"], "nominal": true}],
+  [{"id": 241, "sentence": "Zpěvačka se přiblížila k mikrofonu <strong>nesmírně</strong> pomalu, jako by čekala, až posluchači ztichnou.", "type": "PU", "details": ["MI"], "nominal": true}],
+  [{"id": 242, "sentence": "Na rozcestí zůstali i <strong>přes varování</strong> průvodce, že má přijít prudká bouřka.", "type": "PU", "details": ["D"], "nominal": true}],
+  [{"id": 243, "sentence": "<strong>Pro zpoždění</strong> dodávky se nepodařilo zahájit montáž, ačkoli obsluha čekala u haly celý den.", "type": "PU", "details": ["P"], "nominal": true}],
+  [{"id": 244, "sentence": "<strong>Domovník</strong> sousedního domu nám ukázal průchod, kterým se dřív vozilo uhlí do sklepa.", "type": "PO", "details": ["R"], "nominal": true}],
+  [{"id": 245, "sentence": "S novým dodatkem smlouvy se klienti seznámili až v pondělí a vzápětí <strong>s ním</strong> písemně souhlasili.", "type": "PT", "details": ["7"], "nominal": true}],
+  [{"id": 246, "sentence": "Orchestr <strong>musel přerušit</strong> zkoušku, protože porucha napájení vyřadila osvětlení sálu.", "type": "PR", "details": ["M"], "nominal": true}],
+  [{"id": 247, "sentence": "Za posuvnými dveřmi našla správkyně psa <strong>vyčerpaného</strong> dlouhým štěkáním.", "type": "DK", "details": [], "nominal": true}],
+  [{"id": 248, "sentence": "<strong>Prý</strong> vrátili do oběhu i rukopisy, jejichž pravost se dosud nepodařilo ověřit.", "type": "Z", "details": [], "nominal": true}],
+  [{"id": 249, "sentence": "Jednání bylo přesunuto do nové <strong>univerzitní</strong> knihovny, jejíž sál se otevřel teprve na jaře.", "type": "PK", "details": ["S", "P"], "nominal": true, "prompt": "Urči vlastnosti zvýrazněného přívlastku i jeho vztah k sousednímu přívlastku."}],
+  [{"id": 250, "sentence": "<strong>Bez potvrzení</strong> banky kupní smlouva nenabude účinnosti, i kdyby ji obě strany podepsaly ještě dnes.", "type": "PU", "details": ["K"], "nominal": true}],
+  [{"id": 251, "sentence": "Protokol <strong>byl přepsán</strong> až po poradě, na níž se předseda dozvěděl o nesrovnalostech.", "type": "PR", "details": ["V"], "nominal": true}],
+  [{"id": 252, "sentence": "Překladatel při kontrole využil <strong>poznámky</strong> předchozího vydavatele, jež v archivu objevil včera.", "type": "PT", "details": ["4"], "nominal": true}],
+  [{"id": 253, "sentence": "Po obou stranách brány visely tabule <strong>s pokyny</strong>, které se měnily podle provozu nádvoří.", "type": "PK", "details": ["N", "H"], "nominal": true}],
+  [{"id": 254, "sentence": "Když se v místnosti setmělo, <strong>dosud</strong> nikdo nedodal opravený rozpis směn.", "type": "PU", "details": ["C"], "nominal": true}],
+  [{"id": 255, "sentence": "Porotce <strong>se zarazil</strong> ve chvíli, kdy se v protokolu objevilo jiné jméno než na seznamu.", "type": "PR", "details": ["V"], "nominal": true}],
+  [{"id": 256, "sentence": "Zástupci obce vyrazili do sousedního města <strong>vyjednat</strong> podmínky, za nichž by mohla začít společná oprava mostu.", "type": "PU", "details": ["U"], "nominal": false}],
+  [{"id": 257, "sentence": "Svědci <strong>kvůli hluku</strong> na chodbě nerozuměli hlášení, a tak je zřízenec svolal osobně.", "type": "PU", "details": ["P"], "nominal": true}],
+  [{"id": 258, "sentence": "<strong>Vždyť</strong> z těchto údajů vycházel už předběžný posudek, s nímž jste ještě včera souhlasili!", "type": "Z", "details": [], "nominal": true}],
+  [{"id": 259, "sentence": "Během evakuace vynesli z budovy <strong>krabice</strong> s účetnictvím, na něž je upozornila správkyně.", "type": "PT", "details": ["4"], "nominal": true}],
+  [{"id": 260, "sentence": "Zraněný cyklista dorazil ke stanovišti zdravotníků <strong>bosý</strong>, protože před broděním odložil obě boty.", "type": "DK", "details": [], "nominal": true}],
+  [{"id": 261, "sentence": "Zahradník ostříhal <strong>ovocné i okrasné</strong> keře, které po zimě začaly přerůstat přes cestu.", "type": "PK", "details": ["S", "H", "X"], "nominal": true, "prompt": "Urči vlastnosti zvýrazněného přívlastku."}],
+  [{"id": 262, "sentence": "Soudce požádal <strong>svědkyni</strong> o vysvětlení, když výpověď přestala odpovídat údajům z kamer.", "type": "PT", "details": ["4"], "nominal": true}],
+  [{"id": 263, "sentence": "Čekárna <strong>byla prázdná</strong>, ačkoli podle čerstvě vyvěšeného rozpisu měla být ordinace otevřená.", "type": "PR", "details": ["J"], "nominal": true}],
+  [{"id": 264, "sentence": "Přesun provedli <strong>ručně</strong>, protože zařízení určené k přepravě se porouchalo.", "type": "PU", "details": ["Z"], "nominal": true}],
+  [{"id": 265, "sentence": "<strong>Bez souhlasu</strong> památkářů město nesmí začít s obnovou průčelí, i kdyby už mělo vybraného zhotovitele.", "type": "PU", "details": ["K"], "nominal": true}],
+  [{"id": 266, "sentence": "Před vstupem do dílny zůstával <strong>člen</strong> bezpečnostní služby, který zapisoval všechny příchozí.", "type": "PO", "details": ["R"], "nominal": true}],
+  [{"id": 267, "sentence": "<strong>Což</strong> si nikdo nevzpomněl, že druhou kopii klíče převzal správce ještě před uzávěrkou?", "type": "Z", "details": [], "nominal": true}],
+  [{"id": 268, "sentence": "Řidič odstavil vůz <strong>za bránou</strong>, odkud ho mechanici mohli odtáhnout bez omezení dopravy.", "type": "PU", "details": ["L"], "nominal": true}],
+  [{"id": 269, "sentence": "Děti <strong>se začaly domlouvat</strong> na odchodu ve chvíli, kdy se učitel vrátil s novým rozpisem.", "type": "PR", "details": ["M"], "nominal": true}],
+  [{"id": 270, "sentence": "<strong>Ani</strong> zkušená průvodkyně nevěděla, kterou chodbou se dostaneme na opačnou stranu budovy.", "type": "Z", "details": [], "nominal": true}],
+  [{"id": 271, "sentence": "Kroniku <strong>poškozenou</strong> vlhkostí vložili restaurátoři do sušicí komory, zatímco správce opravoval střechu.", "type": "PK", "details": ["S", "R"], "nominal": true}],
+  [{"id": 272, "sentence": "Vědkyně nesouhlasila <strong>s výkladem</strong> výsledků, jejž spoluautor zveřejnil před dokončením měření.", "type": "PT", "details": ["7"], "nominal": true}],
+  [{"id": 273, "sentence": "Ze zasedání odcházela delegace <strong>rozhořčená</strong> podmínkami, které předseda předložil až po přestávce.", "type": "DK", "details": [], "nominal": true}],
+  [{"id": 274, "sentence": "Technici pokračovali v opravě <strong>navzdory mrazu</strong>, ačkoli se jim začaly zasekávat nástroje.", "type": "PU", "details": ["D"], "nominal": true}],
+  [{"id": 275, "sentence": "Po poradě zůstal v síni <strong>jen</strong> tlumočník, jenž měl připravit znění zápisu v druhém jazyce.", "type": "Z", "details": [], "nominal": true}],
+  [{"id": 276, "sentence": "Učitel po konci hodiny <strong>žádal</strong> vysvětlení, proč se mezi odevzdanými listy objevila prázdná stránka.", "type": "PR", "details": ["V"], "nominal": true}],
+  [{"id": 277, "sentence": "Výsledky šetření byly <strong>zcela</strong> odlišné od odhadů, které skupina zveřejnila hned první den.", "type": "PU", "details": ["MI"], "nominal": true}],
+  [{"id": 278, "sentence": "Truhlář změnil rozměry <strong>podle výkresu</strong>, který dostal od projektantky po poslední kontrole.", "type": "PU", "details": ["Z"], "nominal": true}],
+  [{"id": 279, "sentence": "<strong>Fakturu</strong> za opravu poslal dodavatel sekretářce, jež měla následující den odjet do zahraničí.", "type": "PT", "details": ["4"], "nominal": true}],
+  [{"id": 280, "sentence": "<strong>Odmítnout</strong> jednání s vlastníkem by oslabilo postavení obce, která dosud tvrdila, že hledá dohodu.", "type": "PO", "details": ["R"], "nominal": false}],
+  [{"id": 281, "sentence": "Kandidát doporučený výběrovou komisí <strong>se stal vedoucím</strong> oddělení až poté, co rada zamítla všechny námitky.", "type": "PR", "details": ["J"], "nominal": true}],
+  [{"id": 282, "sentence": "Na polici zůstala jen kopie <strong>bez příloh</strong>, přestože originál měl obsahovat i soupis svědků.", "type": "PK", "details": ["N", "H"], "nominal": true}],
+  [{"id": 283, "sentence": "Školník uzavřel průchod <strong>po kontrole</strong> zábradlí, protože na podestě objevil uvolněnou desku.", "type": "PU", "details": ["C"], "nominal": true}],
+  [{"id": 284, "sentence": "Turisté vyšli ještě před snídaní <strong>pozorovat</strong> ptáky, kteří hnízdili na opačné straně rybníka.", "type": "PU", "details": ["U"], "nominal": false}],
+  [{"id": 285, "sentence": "Na posledním úseku se závodník zdržel <strong>pro poruchu</strong> přehazovačky, kterou se mu podařilo opravit až u plotu.", "type": "PU", "details": ["P"], "nominal": true}],
+  [{"id": 286, "sentence": "Knihovna nám umožnila pracovat i <strong>v neděli</strong>, protože digitalizace musela skončit do pondělí.", "type": "PU", "details": ["C"], "nominal": true}],
+  [{"id": 287, "sentence": "„Ozvali se zvenčí krátce po setmění“, ale z chodby jsem nikoho nezahlédl.", "type": "PO", "details": ["N"], "nominal": true, "prompt": "Urči druh podmětu hlavní věty uvedené v uvozovkách.", "explanation": "Tvar „ozvali se“ je ve 3. osobě množného čísla. Z kontextu věty nelze určit, kdo se ozval."}],
+  [{"id": 288, "sentence": "Zástupci odmítli <strong>vyjednávat</strong>, dokud druhá strana neobjasní důvod svého odchodu ze schůze.", "type": "PT", "details": [], "nominal": false}],
+  [{"id": 289, "sentence": "Rada se musela <strong>o něm</strong> poradit s právníky, dokud běžela lhůta k podání odvolání.", "type": "PT", "details": ["6"], "nominal": true}],
+  [{"id": 290, "sentence": "V muzeu vystavili dopis <strong>od kurátora</strong>, který muzeum přiměl k přehodnocení původu sbírky.", "type": "PK", "details": ["N", "H"], "nominal": true}],
+  [{"id": 291, "sentence": "Soutěžící během finále <strong>chtěl zopakovat</strong> pokus, protože se mu první měření nepodařilo uložit.", "type": "PR", "details": ["M"], "nominal": true}],
+  [{"id": 292, "sentence": "Písemnosti <strong>doručili</strong> do podatelny ještě před otevřením, jak bylo domluveno při ranním telefonátu.", "type": "PR", "details": ["V"], "nominal": true}],
+  [{"id": 293, "sentence": "Na nábřeží přistál člun <strong>u mola</strong>, které město před několika dny uzavřelo kvůli opravě.", "type": "PU", "details": ["L"], "nominal": true}],
+  [{"id": 294, "sentence": "<strong>Prostoru</strong> v přeplněné šatně rychle ubývalo, proto pořadatelé otevřeli sousední místnost.", "type": "PO", "details": ["G"], "nominal": true}],
+  [{"id": 295, "sentence": "Obchodníci ho na místě zvolili <strong>předsedou</strong>, přestože se k návrhu během rozpravy vůbec nevyjádřil.", "type": "DK", "details": [], "nominal": true}],
+  [{"id": 296, "sentence": "Památkářka hovořila o opravě <strong>velmi</strong> přesvědčivě, ačkoli cenu materiálu znala jen přibližně.", "type": "PU", "details": ["MI"], "nominal": true}],
+  [{"id": 297, "sentence": "Protest delegátů <strong>bude zaznamenán</strong> v protokolu, i když po zamítnutí návrhu opustili sál.", "type": "PR", "details": ["V"], "nominal": true}],
+  [{"id": 298, "sentence": "<strong>Copak</strong> jsme už při jarní kontrole neupozorňovali, že podpěra vydrží jen do první povodně?", "type": "Z", "details": [], "nominal": true}],
+  [{"id": 299, "sentence": "Tým dokončil návrh <strong>přes námitky</strong> partnerů, neboť podmínky smlouvy umožňovaly práci dokončit.", "type": "PU", "details": ["D"], "nominal": true}],
+  [{"id": 300, "sentence": "Když výstava skončila, poslali do depozitáře obrazy <strong>zapůjčené</strong> regionální galerií, jejíž budova byla v rekonstrukci.", "type": "PK", "details": ["S", "R"], "nominal": true}]
+];
+const FIND_QUESTIONS = [
+  {"id": 301, "type": "PO", "subtype": "H", "tokens": ["Po", "přestávce", "dorazila", "Jana", "s", "protokolem."], "selected": [3]},
+  {"id": 302, "type": "PO", "subtype": "H", "tokens": ["O", "té", "výjimce", "nikdo", "nevěděl."], "selected": [3]},
+  {"id": 303, "type": "PO", "subtype": "H", "tokens": ["Navzdory", "protestům", "na", "hlasování", "dorazila", "pouze", "Eva", "."], "selected": [6]},
+  {"id": 304, "type": "PO", "subtype": "R", "tokens": ["Správce", "archivu", "nám", "předal", "kopii."], "selected": [0]},
+  {"id": 305, "type": "PO", "subtype": "R", "tokens": ["Na", "místě", "zasahovali", "tři", "hasiči", "z", "okolí."], "selected": [4]},
+  {"id": 306, "type": "PO", "subtype": "R", "tokens": ["Po", "ohlášení", "poruchy", "odešel", "ze", "sálu", "poslední", "technik", "."], "selected": [7]},
+  {"id": 307, "type": "PO", "subtype": "G", "tokens": ["V", "řece", "rychle", "přibývalo", "vody", "."], "selected": [4]},
+  {"id": 308, "type": "PO", "subtype": "G", "tokens": ["Při", "dalším", "stoupání", "nám", "valem", "ubývalo", "sil", "."], "selected": [6]},
+  {"id": 309, "type": "PO", "subtype": "I", "tokens": ["Odstoupit", "od", "smlouvy", "bylo", "kvůli", "sankcím", "obtížné."], "selected": [0]},
+  {"id": 310, "type": "PO", "subtype": "I", "tokens": ["Před", "celou", "třídou", "nebylo", "snadné", "promluvit", "o", "vlastní", "chybě."], "selected": [5]},
+  {"id": 311, "type": "PO", "subtype": "X", "tokens": ["Ředitel", "i", "zástupkyně", "s", "návrhem", "souhlasili."], "selected": [0, 1, 2]},
+  {"id": 312, "type": "PO", "subtype": "X", "tokens": ["Na", "dvoře", "se", "hromadily", "bedny", ",", "pytle", "a", "sudy", "."], "selected": [4, 6, 7, 8]},
+  {"id": 313, "type": "PO", "subtype": "N", "tokens": ["V", "noci", "u", "nás", "dvakrát", "zazvonili."], "selected": []},
+  {"id": 314, "type": "PO", "subtype": "N", "tokens": ["Před", "chvílí", "odnesli", "ze", "chodby", "oba", "balíky."], "selected": []},
+  {"id": 315, "type": "PO", "subtype": "U", "tokens": ["V", "nouzi", "poznáš", "přítele."], "selected": []},
+  {"id": 316, "type": "PO", "subtype": "U", "tokens": ["Bez", "práce", "se", "k", "dobrým", "výsledkům", "nedostaneš."], "selected": []},
+  {"id": 317, "type": "PO", "subtype": "E", "tokens": ["K", "novému", "rozpočtu", "jsme", "připomínky", "neposlali."], "selected": []},
+  {"id": 318, "type": "PO", "subtype": "E", "tokens": ["U", "vchodu", "se", "prokažte", "průkazem."], "selected": []},
+  {"id": 319, "type": "PO", "subtype": "O", "tokens": ["Ve", "sklepě", "náhle", "zhaslo."], "selected": []},
+  {"id": 320, "type": "PO", "subtype": "O", "tokens": ["Od", "rána", "drobně", "mrholí."], "selected": []},
+  {"id": 321, "type": "PR", "subtype": "V", "tokens": ["Po", "opravě", "mostu", "budeme", "porovnávat", "výsledky", "měření."], "selected": [3, 4]},
+  {"id": 322, "type": "PR", "subtype": "V", "tokens": ["Originál", "smlouvy", "byl", "uložen", "do", "trezoru."], "selected": [2, 3]},
+  {"id": 323, "type": "PR", "subtype": "V", "tokens": ["Bez", "souhlasu", "majitele", "bychom", "se", "na", "pozemek", "nevydali", "."], "selected": [3, 4, 7]},
+  {"id": 324, "type": "PR", "subtype": "V", "tokens": ["Po", "dlouhém", "váhání", "se", "rada", "přece", "jen", "rozhodla", "pro", "druhou", "variantu."], "selected": [3, 7]},
+  {"id": 325, "type": "PR", "subtype": "V", "tokens": ["Po", "cestě", "z", "nádraží", "jsme", "v", "poštovní", "schránce", "našli", "poslední", "pozvánku."], "selected": [4, 8]},
+  {"id": 326, "type": "PR", "subtype": "V", "tokens": ["Během", "prohlídky", "si", "návštěvníci", "všimli", "chyby", "v", "soupisu", "exponátů."], "selected": [2, 4]},
+  {"id": 327, "type": "PR", "subtype": "M", "tokens": ["Členové", "komise", "museli", "znovu", "zpracovat", "posudek."], "selected": [2, 4]},
+  {"id": 328, "type": "PR", "subtype": "M", "tokens": ["Kvůli", "hluku", "nemohli", "svědci", "v", "chodbě", "rozumět", "hlášení."], "selected": [2, 6]},
+  {"id": 329, "type": "PR", "subtype": "M", "tokens": ["Po", "otevření", "výstavy", "se", "návštěvníci", "začali", "scházet", "v", "hlavním", "sále."], "selected": [3, 5, 6]},
+  {"id": 330, "type": "PR", "subtype": "M", "tokens": ["Před", "polednem", "přestalo", "v", "údolí", "sněžit", "."], "selected": [2, 5]},
+  {"id": 331, "type": "PR", "subtype": "M", "tokens": ["Při", "druhém", "měření", "směli", "studenti", "použít", "vlastní", "přístroj."], "selected": [3, 5]},
+  {"id": 332, "type": "PR", "subtype": "J", "tokens": ["Po", "poradě", "byl", "ředitel", "nezvykle", "mlčenlivý", "."], "selected": [2, 5]},
+  {"id": 333, "type": "PR", "subtype": "J", "tokens": ["Dosavadní", "zástupkyně", "se", "stala", "vedoucí", "oddělení."], "selected": [2, 3, 4]},
+  {"id": 334, "type": "PR", "subtype": "J", "tokens": ["Ve", "starém", "katalogu", "jsou", "některé", "údaje", "nepřesné", "."], "selected": [3, 6]},
+  {"id": 335, "type": "PR", "subtype": "J", "tokens": ["Po", "výměně", "zábradlí", "bude", "schodiště", "opět", "bezpečné", "."], "selected": [3, 6]},
+  {"id": 336, "type": "PR", "subtype": "J", "tokens": ["Cena", "za", "dopravu", "nebyla", "tentokrát", "rozhodující", "."], "selected": [3, 5]},
+  {"id": 337, "type": "PK", "subtype": "", "tokens": ["Zkušený", "revizor", "zkontroloval", "nové", "vedení", "trolejí", "."], "selected": [0, 3, 5]},
+  {"id": 338, "type": "PK", "subtype": "", "tokens": ["U", "brány", "se", "zastavil", "poslední", "vůz", "průvodu", "."], "selected": [4, 6]},
+  {"id": 339, "type": "PK", "subtype": "", "tokens": ["Dům", "s", "věží", "stojí", "uprostřed", "opuštěné", "osady."], "selected": [1, 2, 5]},
+  {"id": 340, "type": "PK", "subtype": "", "tokens": ["Po", "opravě", "střechy", "jsme", "převzali", "zbývající", "materiál."], "selected": [2, 5]},
+  {"id": 341, "type": "PK", "subtype": "", "tokens": ["V", "zadní", "místnosti", "visí", "portrét", "zakladatele", "školy", "."], "selected": [1, 5, 6]},
+  {"id": 342, "type": "PK", "subtype": "", "tokens": ["V", "archivu", "objevil", "listinu", "opatřenou", "voskovou", "pečetí."], "selected": [4, 5]},
+  {"id": 343, "type": "PK", "subtype": "", "tokens": ["Přednáška", "o", "vodě", "přilákala", "studenty", "biologie", "."], "selected": [1, 2, 5]},
+  {"id": 344, "type": "PK", "subtype": "", "tokens": ["Na", "stůl", "položili", "staré", "mapy", "bez", "popisků", "."], "selected": [3, 5, 6]},
+  {"id": 345, "type": "PK", "subtype": "", "tokens": ["Úřad", "schválil", "žádost", "o", "opravu", "opěrné", "zdi."], "selected": [3, 4, 5]},
+  {"id": 346, "type": "PK", "subtype": "", "tokens": ["Ovocné", "i", "okrasné", "stromy", "poškodila", "jarní", "bouře."], "selected": [0, 1, 2, 5]},
+  {"id": 347, "type": "PK", "subtype": "", "tokens": ["Nová", "městská", "knihovna", "vystavuje", "rukopisy", "autorky", "."], "selected": [0, 1, 5]},
+  {"id": 348, "type": "PK", "subtype": "", "tokens": ["Záznam", "ze", "schůze", "jsem", "doplnil", "o", "kopii", "návrhu", "."], "selected": [1, 2, 7]},
+  {"id": 349, "type": "PK", "subtype": "", "tokens": ["Opis", "dopisu", "od", "starosty", "leží", "v", "archivu."], "selected": [1, 2, 3]},
+  {"id": 350, "type": "PK", "subtype": "", "tokens": ["Vrátila", "se", "s", "brašnou", "plnou", "čerstvých", "rohlíků."], "selected": [4, 5]},
+  {"id": 351, "type": "PK", "subtype": "", "tokens": ["Výsledky", "průzkumu", "změnily", "plány", "stavební", "komise."], "selected": [1, 4]},
+  {"id": 352, "type": "PK", "subtype": "", "tokens": ["První", "zpráva", "o", "závadě", "dorazila", "ráno."], "selected": [0, 2, 3]},
+  {"id": 353, "type": "PT", "subtype": "", "tokens": ["Předsedkyně", "vysvětlila", "hostům", "pravidla", "soutěže."], "selected": [2, 3]},
+  {"id": 354, "type": "PT", "subtype": "", "tokens": ["Ani", "po", "poradě", "se", "vedoucího", "na", "důvod", "odkladu", "nezeptali."], "selected": [4, 5, 6]},
+  {"id": 355, "type": "PT", "subtype": "", "tokens": ["V", "kartotéce", "si", "omylu", "nikdo", "nevšiml."], "selected": [3]},
+  {"id": 356, "type": "PT", "subtype": "", "tokens": ["Právník", "klientovi", "doporučil", "odklad", "podpisu."], "selected": [1, 3]},
+  {"id": 357, "type": "PT", "subtype": "", "tokens": ["Komise", "s", "návrhem", "nesouhlasila", "a", "o", "námitkách", "hlasovala", "jednotlivě."], "selected": [1, 2, 5, 6]},
+  {"id": 358, "type": "PT", "subtype": "", "tokens": ["Po", "skončení", "přenosu", "jim", "zakázali", "fotografovat", "."], "selected": [3, 5]},
+  {"id": 359, "type": "PT", "subtype": "", "tokens": ["Před", "půlnocí", "jsme", "seznam", "odeslali", "správci", "archivu."], "selected": [3, 5]},
+  {"id": 360, "type": "PT", "subtype": "", "tokens": ["Během", "jednání", "se", "odmítla", "zabývat", "podružnostmi", "."], "selected": [5]},
+  {"id": 361, "type": "PT", "subtype": "", "tokens": ["Odborníci", "upozornili", "ředitele", "na", "závadu", "v", "rozvaděči."], "selected": [2, 3, 4]},
+  {"id": 362, "type": "PT", "subtype": "", "tokens": ["Při", "odchodu", "jí", "klíče", "svěřil", "osobně."], "selected": [2, 3]},
+  {"id": 363, "type": "PT", "subtype": "", "tokens": ["Výpravčí", "si", "změny", "rozpisu", "všiml", "až", "večer."], "selected": [2]},
+  {"id": 364, "type": "PT", "subtype": "", "tokens": ["Soudní", "znalec", "o", "výsledku", "zpravil", "je", "až", "po", "poradě."], "selected": [2, 3, 5]},
+  {"id": 365, "type": "PT", "subtype": "", "tokens": ["Korektorka", "členy", "redakce", "požádala", "o", "součinnost", "."], "selected": [1, 4, 5]},
+  {"id": 366, "type": "PT", "subtype": "", "tokens": ["Delegáti", "se", "rozhodnutí", "rady", "nepodřídili."], "selected": [2]},
+  {"id": 367, "type": "PT", "subtype": "", "tokens": ["Správkyně", "ji", "večer", "informovala", "o", "přesunu", "výstavy."], "selected": [1, 4, 5]},
+  {"id": 368, "type": "PT", "subtype": "", "tokens": ["Vedení", "s", "ním", "v", "novém", "týmu", "počítalo."], "selected": [1, 2]},
+  {"id": 369, "type": "DK", "subtype": "", "tokens": ["Účastníci", "se", "po", "tříhodinovém", "pochodu", "vrátili", "do", "tábora", "vyčerpaní", "."], "selected": [8]},
+  {"id": 370, "type": "DK", "subtype": "", "tokens": ["Otec", "vyšel", "z", "vyšetřovny", "bledý", "a", "doprovod", "ho", "odvedl", "do", "čekárny."], "selected": [4]},
+  {"id": 371, "type": "DK", "subtype": "", "tokens": ["Po", "vydařené", "premiéře", "odešla", "herečka", "do", "šatny", "dojatá", "."], "selected": [7]},
+  {"id": 372, "type": "DK", "subtype": "", "tokens": ["Rozhlasový", "hlasatel", "po", "přerušení", "vysílání", "seděl", "ve", "studiu", "bezradný", "."], "selected": [8]},
+  {"id": 373, "type": "DK", "subtype": "", "tokens": ["Hosté", "dorazili", "k", "cíli", "promočení", ";", "průvodkyně", "vystoupila", "z", "dodávky", "suchá", "."], "selected": [4, 10]},
+  {"id": 374, "type": "DK", "subtype": "", "tokens": ["Na", "rozhlednu", "vyběhl", "Petr", "první", "."], "selected": [4]},
+  {"id": 375, "type": "DK", "subtype": "", "tokens": ["K", "autobusu", "dorazila", "výprava", "promrzlá", ",", "ke", "stanu", "se", "mezitím", "vrátili", "dobrovolníci", "udýchaní", "."], "selected": [4, 12]},
+  {"id": 376, "type": "DK", "subtype": "", "tokens": ["Převozník", "došel", "k", "chatě", "po", "namrzlé", "pěšině", "bosý", "."], "selected": [7]},
+  {"id": 377, "type": "DK", "subtype": "", "tokens": ["Z", "ordinace", "otec", "odešel", "uklidněný", "výsledkem", "vyšetření."], "selected": [4]},
+  {"id": 378, "type": "DK", "subtype": "", "tokens": ["Závodnice", "převzala", "pohár", "před", "publikem", "rozrušená", "."], "selected": [5]},
+  {"id": 379, "type": "DK", "subtype": "", "tokens": ["Z", "výpravy", "se", "geoložka", "vrátila", "do", "základny", "sama", "."], "selected": [7]},
+  {"id": 380, "type": "DK", "subtype": "", "tokens": ["Mluvčí", "přečetl", "zprávu", "rozčilený", "obsahem", "dopisu;", "kolegyně", "čekala", "venku", "znepokojená", "."], "selected": [3, 9]},
+  {"id": 381, "type": "PU", "subtype": "", "tokens": ["Geodeti", "se", "sešli", "ráno", "u", "závory", "."], "selected": [3, 4, 5]},
+  {"id": 382, "type": "PU", "subtype": "", "tokens": ["Svědek", "odpovídal", "váhavě", "a", "potichu", "."], "selected": [2, 3, 4]},
+  {"id": 383, "type": "PU", "subtype": "", "tokens": ["Archivář", "listoval", "večer", "protokolem", "v", "pracovně", "."], "selected": [2, 4, 5]},
+  {"id": 384, "type": "PU", "subtype": "", "tokens": ["Kvůli", "námraze", "jsme", "se", "před", "polednem", "vrátili."], "selected": [0, 1, 4, 5]},
+  {"id": 385, "type": "PU", "subtype": "", "tokens": ["Navzdory", "větru", "se", "přívoz", "vydal", "k", "ostrovu", "."], "selected": [0, 1, 5, 6]},
+  {"id": 386, "type": "PU", "subtype": "", "tokens": ["Bez", "průkazky", "dovnitř", "nikoho", "nepustíme."], "selected": [0, 1, 2]},
+  {"id": 387, "type": "PU", "subtype": "", "tokens": ["Redaktor", "šel", "do", "archivu", "pro", "kopii", "protokolu."], "selected": [2, 3, 4, 5]},
+  {"id": 388, "type": "PU", "subtype": "", "tokens": ["Na", "předsedu", "jsme", "do", "večera", "čekali", "venku", "."], "selected": [3, 4, 6]},
+  {"id": 389, "type": "PU", "subtype": "", "tokens": ["Na", "nástupišti", "výpravčí", "pozorně", "sledoval", "cestující."], "selected": [0, 1, 3]},
+  {"id": 390, "type": "PU", "subtype": "", "tokens": ["Naměřené", "hodnoty", "velmi", "překvapily", "členy", "komise."], "selected": [2]},
+  {"id": 391, "type": "PU", "subtype": "", "tokens": ["Výzkumnice", "se", "včera", "vypravila", "k", "řece", "měřit", "průtok."], "selected": [2, 4, 5, 6]},
+  {"id": 392, "type": "PU", "subtype": "", "tokens": ["Přes", "protesty", "diváků", "se", "o", "přestávce", "zavřel", "balkon."], "selected": [0, 1, 4, 5]},
+  {"id": 393, "type": "PU", "subtype": "", "tokens": ["Listina", "se", "při", "převozu", "nenávratně", "poškodila."], "selected": [2, 3, 4]},
+  {"id": 394, "type": "PU", "subtype": "", "tokens": ["Komise", "rozhodla", "jednomyslně", "po", "výslechu", "posledního", "svědka."], "selected": [2, 3, 4]},
+  {"id": 395, "type": "PU", "subtype": "", "tokens": ["Bez", "brýlí", "by", "nápis", "z", "dálky", "nepřečetl."], "selected": [0, 1, 4, 5]},
+  {"id": 396, "type": "PU", "subtype": "", "tokens": ["Tým", "pracoval", "velmi", "soustředěně", "na", "obnově", "dat."], "selected": [2, 3]},
+  {"id": 397, "type": "PU", "subtype": "", "tokens": ["Hlídka", "se", "za", "úsvitu", "vydala", "do", "údolí", "pro", "pomoc", "."], "selected": [2, 3, 5, 6, 7, 8]},
+  {"id": 398, "type": "PU", "subtype": "", "tokens": ["Pro", "poruchu", "čerpadla", "se", "směna", "předčasně", "ukončila."], "selected": [0, 1, 5]},
+  {"id": 399, "type": "PU", "subtype": "", "tokens": ["Kurýr", "šel", "pěšky", "do", "podatelny", "."], "selected": [2, 3, 4]},
+  {"id": 400, "type": "PU", "subtype": "", "tokens": ["Navzdory", "zpoždění", "se", "posádka", "za", "hodinu", "vrátila", "do", "přístavu", "."], "selected": [0, 1, 4, 5, 7, 8]},
+  {"id": 401, "type": "PO", "subtype": "H", "tokens": ["Po", "jednání", "se", "omluvil", "pouze", "Martin", "."], "selected": [5]},
+  {"id": 402, "type": "PO", "subtype": "H", "tokens": ["Za", "zavřenými", "dveřmi", "někdo", "tlumeně", "zakašlal."], "selected": [3]},
+  {"id": 403, "type": "PO", "subtype": "H", "tokens": ["S", "určeným", "termínem", "všichni", "nakonec", "souhlasili."], "selected": [3]},
+  {"id": 404, "type": "PO", "subtype": "H", "tokens": ["Bez", "zápisu", "se", "dál", "nic", "neprojednávalo."], "selected": [4]},
+  {"id": 405, "type": "PO", "subtype": "H", "tokens": ["Z", "obou", "navržených", "zájemců", "ona", "už", "dříve", "vedla", "podobný", "projekt."], "selected": [4]},
+  {"id": 406, "type": "PO", "subtype": "H", "tokens": ["Kvůli", "poruše", "výtahu", "dnes", "nikdo", "do", "věže", "nevyjel."], "selected": [4]},
+  {"id": 407, "type": "PO", "subtype": "R", "tokens": ["Pod", "schody", "ležel", "první", "výtisk", "sborníku."], "selected": [4]},
+  {"id": 408, "type": "PO", "subtype": "R", "tokens": ["Hromadnou", "dopravu", "omezila", "ranní", "nehoda", "cisterny."], "selected": [4]},
+  {"id": 409, "type": "PO", "subtype": "R", "tokens": ["Po", "oblevě", "se", "zvedla", "hladina", "obou", "rybníků."], "selected": [4]},
+  {"id": 410, "type": "PO", "subtype": "R", "tokens": ["Před", "polednem", "se", "vrátili", "všichni", "svědci", "nehody."], "selected": [5]},
+  {"id": 411, "type": "PO", "subtype": "R", "tokens": ["Na", "rozhodnutí", "stále", "čekaly", "dvě", "žadatelky", "z", "našeho", "domu."], "selected": [5]},
+  {"id": 412, "type": "PO", "subtype": "R", "tokens": ["Ze", "skladu", "zmizela", "krabice", "náhradních", "součástek."], "selected": [3]},
+  {"id": 413, "type": "PO", "subtype": "G", "tokens": ["Ještě", "před", "polednem", "ubylo", "v", "nádrži", "paliva", "."], "selected": [6]},
+  {"id": 414, "type": "PO", "subtype": "G", "tokens": ["S", "blížícím", "se", "večerem", "na", "stezce", "přibývalo", "turistů", "."], "selected": [7]},
+  {"id": 415, "type": "PO", "subtype": "G", "tokens": ["V", "promrzlých", "rukou", "mu", "ubývalo", "citu", "."], "selected": [5]},
+  {"id": 416, "type": "PO", "subtype": "G", "tokens": ["Po", "změně", "jízdního", "řádu", "na", "zastávce", "přibylo", "cestujících", "."], "selected": [7]},
+  {"id": 417, "type": "PO", "subtype": "I", "tokens": ["Opravit", "most", "přes", "řeku", "si", "vyžádalo", "uzavírku", "silnice."], "selected": [0]},
+  {"id": 418, "type": "PO", "subtype": "I", "tokens": ["Na", "tak", "úzkém", "místě", "není", "snadné", "otočit", "celou", "soupravu."], "selected": [6]},
+  {"id": 419, "type": "PO", "subtype": "I", "tokens": ["Převzít", "odpovědnost", "za", "ztracené", "podklady", "vyžadovalo", "odvahu."], "selected": [0]},
+  {"id": 420, "type": "PO", "subtype": "I", "tokens": ["Zbytečné", "by", "bylo", "opisovat", "celý", "odstavec", "ručně."], "selected": [3]},
+  {"id": 421, "type": "PO", "subtype": "X", "tokens": ["Osobní", "auta", "i", "dodávky", "čekaly", "před", "závorou."], "selected": [1, 2, 3]},
+  {"id": 422, "type": "PO", "subtype": "X", "tokens": ["Při", "překladu", "jí", "pomohly", "slovníky", "a", "příručky", "."], "selected": [4, 5, 6]},
+  {"id": 423, "type": "PO", "subtype": "X", "tokens": ["Na", "schůzi", "vystoupil", "ředitel", "i", "starostka", "."], "selected": [3, 4, 5]},
+  {"id": 424, "type": "PO", "subtype": "X", "tokens": ["Zranění", "utrpěli", "řidič", ",", "spolujezdec", "i", "chodec", "."], "selected": [2, 4, 5, 6]},
+  {"id": 425, "type": "PO", "subtype": "N", "tokens": ["Před", "chvílí", "volali", "ze", "skrytého", "čísla."], "selected": []},
+  {"id": 426, "type": "PO", "subtype": "N", "tokens": ["Po", "půlnoci", "vyvěsili", "bez", "podpisu", "nové", "oznámení."], "selected": []},
+  {"id": 427, "type": "PO", "subtype": "N", "tokens": ["Ráno", "za", "dveřmi", "dvakrát", "zaklepali."], "selected": []},
+  {"id": 428, "type": "PO", "subtype": "N", "tokens": ["V", "noci", "otevřeli", "obě", "brány", "bez", "vědomí", "vrátného."], "selected": []},
+  {"id": 429, "type": "PO", "subtype": "U", "tokens": ["S", "poctivostí", "nejdál", "dojdeš."], "selected": []},
+  {"id": 430, "type": "PO", "subtype": "U", "tokens": ["Co", "jednou", "vypustíš", "z", "úst,", "stěží", "vezmeš", "zpět."], "selected": [], "prompt": "Urči pouze podmět hlavní věty."},
+  {"id": 431, "type": "PO", "subtype": "U", "tokens": ["Bez", "peněz", "do", "hospody", "nelez."], "selected": []},
+  {"id": 432, "type": "PO", "subtype": "U", "tokens": ["Dvakrát", "měř,", "jednou", "řež."], "selected": [], "prompt": "Urči podmět obou slovesných vět. V obou je stejného druhu."},
+  {"id": 433, "type": "PO", "subtype": "E", "tokens": ["Na", "potvrzení", "čekám", "už", "třetí", "den."], "selected": []},
+  {"id": 434, "type": "PO", "subtype": "E", "tokens": ["Před", "otevřením", "výstavy", "jsme", "přestěhovali", "celou", "sbírku."], "selected": []},
+  {"id": 435, "type": "PO", "subtype": "E", "tokens": ["Přines", "mi", "z", "kanceláře", "nový", "klíč."], "selected": []},
+  {"id": 436, "type": "PO", "subtype": "E", "tokens": ["Vyzvednete", "nás", "u", "vchodu", "do", "divadla?"], "selected": []},
+  {"id": 437, "type": "PO", "subtype": "O", "tokens": ["Na", "dvoře", "celou", "noc", "mrzlo."], "selected": []},
+  {"id": 438, "type": "PO", "subtype": "O", "tokens": ["Po", "vichřici", "se", "náhle", "vyjasnilo."], "selected": []},
+  {"id": 439, "type": "PO", "subtype": "O", "tokens": ["Celé", "odpoledne", "pršelo."], "selected": []},
+  {"id": 440, "type": "PO", "subtype": "O", "tokens": ["V", "přístavu", "se", "začínalo", "rozednívat."], "selected": []},
+  {"id": 441, "type": "PR", "subtype": "V", "tokens": ["Kvůli", "výluce", "pojedeme", "z", "nádraží", "autobusem."], "selected": [2]},
+  {"id": 442, "type": "PR", "subtype": "V", "tokens": ["O", "starém", "ložisku", "jsme", "v", "kronice", "našli", "jedinou", "zmínku."], "selected": [3, 6]},
+  {"id": 443, "type": "PR", "subtype": "V", "tokens": ["Přepis", "bude", "dokončen", "do", "konce", "týdne."], "selected": [1, 2]},
+  {"id": 444, "type": "PR", "subtype": "V", "tokens": ["Místní", "průvodce", "se", "na", "trase", "dobře", "vyzná", "."], "selected": [2, 6]},
+  {"id": 445, "type": "PR", "subtype": "V", "tokens": ["Bez", "mapy", "bych", "v", "takové", "mlze", "zabloudil", "."], "selected": [2, 6]},
+  {"id": 446, "type": "PR", "subtype": "V", "tokens": ["Připravte", "k", "odjezdu", "i", "náhradní", "soupravu."], "selected": [0]},
+  {"id": 447, "type": "PR", "subtype": "V", "tokens": ["Městská", "rada", "schválila", "návrh", "teprve", "na", "třetím", "zasedání."], "selected": [2]},
+  {"id": 448, "type": "PR", "subtype": "V", "tokens": ["Na", "další", "termín", "si", "všichni", "rychle", "zvykli", "."], "selected": [3, 6]},
+  {"id": 449, "type": "PR", "subtype": "V", "tokens": ["Před", "svítáním", "jsme", "se", "z", "nábřeží", "přesunuli", "do", "přístřešku."], "selected": [2, 3, 6]},
+  {"id": 450, "type": "PR", "subtype": "V", "tokens": ["Čekárna", "byla", "uzavřena", "bez", "předchozího", "upozornění."], "selected": [1, 2]},
+  {"id": 451, "type": "PR", "subtype": "V", "tokens": ["Po", "opravě", "mostu", "budeme", "znovu", "projíždět", "tímto", "údolím."], "selected": [3, 5]},
+  {"id": 452, "type": "PR", "subtype": "V", "tokens": ["Přebytečné", "kameny", "odvezli", "nákladním", "autem", "na", "skládku."], "selected": [2]},
+  {"id": 453, "type": "PR", "subtype": "M", "tokens": ["Po", "zatopení", "sklepa", "musíme", "ještě", "dnes", "odčerpat", "vodu."], "selected": [3, 6]},
+  {"id": 454, "type": "PR", "subtype": "M", "tokens": ["Tesaři", "začali", "po", "rozednění", "opravovat", "střechu."], "selected": [1, 4]},
+  {"id": 455, "type": "PR", "subtype": "M", "tokens": ["Ani", "po", "opakovaném", "pokusu", "nemohl", "najít", "správný", "soubor."], "selected": [4, 5]},
+  {"id": 456, "type": "PR", "subtype": "M", "tokens": ["Po", "uzavření", "silnice", "směli", "projet", "jen", "obyvatelé", "obce."], "selected": [3, 4]},
+  {"id": 457, "type": "PR", "subtype": "M", "tokens": ["Po", "výpadku", "čidla", "přestal", "ventilátor", "běžet", "."], "selected": [3, 5]},
+  {"id": 458, "type": "PR", "subtype": "M", "tokens": ["V", "neděli", "chceme", "kvůli", "počasí", "vyrazit", "dřív."], "selected": [2, 5]},
+  {"id": 459, "type": "PR", "subtype": "M", "tokens": ["Na", "místě", "se", "návštěvníci", "museli", "prokázat", "průkazem."], "selected": [2, 4, 5]},
+  {"id": 460, "type": "PR", "subtype": "M", "tokens": ["Od", "rána", "začínalo", "v", "údolí", "mrznout", "."], "selected": [2, 5]},
+  {"id": 461, "type": "PR", "subtype": "M", "tokens": ["Při", "příštím", "měření", "by", "měl", "technik", "použít", "jiný", "snímač."], "selected": [3, 4, 6]},
+  {"id": 462, "type": "PR", "subtype": "M", "tokens": ["Partner", "nechtěl", "bez", "příslušných", "podkladů", "jednat", "."], "selected": [1, 5]},
+  {"id": 463, "type": "PR", "subtype": "M", "tokens": ["Kvůli", "odstávce", "jsme", "na", "místě", "museli", "čekat", "až", "do", "večera."], "selected": [2, 5, 6]},
+  {"id": 464, "type": "PR", "subtype": "M", "tokens": ["V", "novém", "sále", "se", "hudebníci", "chtěli", "připravit", "na", "večerní", "koncert."], "selected": [3, 5, 6]},
+  {"id": 465, "type": "PR", "subtype": "J", "tokens": ["Po", "změně", "rozměrů", "bude", "výrobek", "lehčí", "."], "selected": [3, 5]},
+  {"id": 466, "type": "PR", "subtype": "J", "tokens": ["Tento", "údaj", "nebyl", "ve", "výpočtu", "rozhodující", "."], "selected": [2, 5]},
+  {"id": 467, "type": "PR", "subtype": "J", "tokens": ["Po", "volbě", "se", "stal", "dosavadní", "zástupce", "předsedou", "."], "selected": [2, 3, 6]},
+  {"id": 468, "type": "PR", "subtype": "J", "tokens": ["Obě", "řešení", "jsou", "při", "nízké", "teplotě", "nepoužitelná", "."], "selected": [2, 6]},
+  {"id": 469, "type": "PR", "subtype": "J", "tokens": ["Její", "odpověď", "byla", "překvapivě", "stručná", "."], "selected": [2, 4]},
+  {"id": 470, "type": "PR", "subtype": "J", "tokens": ["Z", "neurčitého", "podezření", "se", "stala", "jistota", "."], "selected": [3, 4, 5]},
+  {"id": 471, "type": "PR", "subtype": "J", "tokens": ["Nadmořská", "výška", "na", "trase", "je", "značně", "proměnlivá", "."], "selected": [4, 6]},
+  {"id": 472, "type": "PR", "subtype": "J", "tokens": ["Za", "denního", "světla", "byla", "kresba", "zřetelně", "viditelná", "."], "selected": [3, 6]},
+  {"id": 473, "type": "PR", "subtype": "J", "tokens": ["Nové", "dveře", "nebudou", "po", "zaschnutí", "nátěru", "tmavé", "."], "selected": [2, 6]},
+  {"id": 474, "type": "PR", "subtype": "J", "tokens": ["Jejich", "návrh", "byl", "podle", "posudku", "proveditelný", "."], "selected": [2, 5]},
+  {"id": 475, "type": "PR", "subtype": "J", "tokens": ["Po", "změně", "směn", "se", "stala", "sousedka", "vedoucí", "provozu."], "selected": [3, 4, 6]},
+  {"id": 476, "type": "PR", "subtype": "J", "tokens": ["Čerstvě", "zaslaný", "výkres", "je", "stále", "neúplný", "."], "selected": [3, 5]},
+  {"id": 477, "type": "PK", "subtype": "", "tokens": ["Poslední", "stránka", "smlouvy", "zůstala", "v", "kopírce."], "selected": [0, 2]},
+  {"id": 478, "type": "PK", "subtype": "", "tokens": ["Ve", "vestibulu", "visel", "plán", "únikových", "cest."], "selected": [4]},
+  {"id": 479, "type": "PK", "subtype": "", "tokens": ["Z", "vyvýšené", "lávky", "sledovali", "opravu", "železničního", "mostu."], "selected": [1, 5]},
+  {"id": 480, "type": "PK", "subtype": "", "tokens": ["Skříň", "bez", "dveří", "zabírala", "polovinu", "dílny", "."], "selected": [1, 2, 5]},
+  {"id": 481, "type": "PK", "subtype": "", "tokens": ["Spisy", "obou", "soudců", "zůstaly", "v", "zamčené", "zásuvce."], "selected": [1, 5]},
+  {"id": 482, "type": "PK", "subtype": "", "tokens": ["Povodeň", "poškodila", "kamenné", "základy", "radnice", "."], "selected": [2, 4]},
+  {"id": 483, "type": "PK", "subtype": "", "tokens": ["Žádost", "o", "přestup", "ležela", "na", "stole", "ředitele", "."], "selected": [1, 2, 6]},
+  {"id": 484, "type": "PK", "subtype": "", "tokens": ["Do", "severního", "křídla", "budovy", "zatékalo."], "selected": [1, 3]},
+  {"id": 485, "type": "PK", "subtype": "", "tokens": ["Nález", "měděných", "mincí", "přilákal", "místní", "badatele."], "selected": [1, 4]},
+  {"id": 486, "type": "PK", "subtype": "", "tokens": ["Na", "prezentaci", "přinesla", "svůj", "model", "vodní", "elektrárny."], "selected": [3, 5]},
+  {"id": 487, "type": "PK", "subtype": "", "tokens": ["Zájem", "o", "prohlídku", "překonal", "kapacitu", "malého", "sálu."], "selected": [1, 2, 5]},
+  {"id": 488, "type": "PK", "subtype": "", "tokens": ["Dřevěné", "schody", "do", "věže", "už", "nebyly", "bezpečné."], "selected": [0, 2, 3]},
+  {"id": 489, "type": "PK", "subtype": "", "tokens": ["V", "šuplíku", "čekal", "druhý", "svazek", "deníku", "."], "selected": [3, 5]},
+  {"id": 490, "type": "PK", "subtype": "", "tokens": ["Na", "plotě", "přibylo", "upozornění", "na", "uzavírku", "silnice", "."], "selected": [4, 5, 6]},
+  {"id": 491, "type": "PK", "subtype": "", "tokens": ["Obraz", "s", "prasklinou", "zůstal", "v", "zadní", "místnosti."], "selected": [1, 2, 5]},
+  {"id": 492, "type": "PK", "subtype": "", "tokens": ["Přesné", "výsledky", "měření", "obdržela", "i", "kontrolní", "komise."], "selected": [0, 2, 5]},
+  {"id": 493, "type": "PK", "subtype": "", "tokens": ["První", "dva", "výtisky", "průvodce", "se", "prodaly", "dopoledne."], "selected": [0, 1, 3]},
+  {"id": 494, "type": "PK", "subtype": "", "tokens": ["Návod", "k", "montáži", "čerpadla", "ležel", "v", "krabici."], "selected": [1, 2, 3]},
+  {"id": 495, "type": "PK", "subtype": "", "tokens": ["Jméno", "autora", "mapy", "zůstalo", "neznámé."], "selected": [1, 2]},
+  {"id": 496, "type": "PK", "subtype": "", "tokens": ["Před", "budovou", "výstaviště", "parkoval", "červený", "autobus."], "selected": [2, 4]},
+  {"id": 497, "type": "PK", "subtype": "", "tokens": ["Hladina", "Labe", "po", "noční", "bouřce", "rychle", "stoupla."], "selected": [1, 3]},
+  {"id": 498, "type": "PK", "subtype": "", "tokens": ["Most", "přes", "řeku", "nesl", "jméno", "místního", "stavitele."], "selected": [1, 2, 5]},
+  {"id": 499, "type": "PK", "subtype": "", "tokens": ["Na", "chodbě", "visel", "papírový", "rozpis", "služeb", "."], "selected": [3, 5]},
+  {"id": 500, "type": "PK", "subtype": "", "tokens": ["Promáčená", "aktovka", "žáka", "ležela", "u", "otevřeného", "okna."], "selected": [0, 2, 5]},
+  {"id": 501, "type": "PK", "subtype": "", "tokens": ["Letní", "přestávku", "zpříjemnila", "výstava", "studentských", "prací."], "selected": [0, 4]},
+  {"id": 502, "type": "PK", "subtype": "", "tokens": ["Během", "velikonočních", "prázdnin", "se", "ochladilo."], "selected": [1]},
+  {"id": 503, "type": "PK", "subtype": "", "tokens": ["První", "část", "nového", "zákona", "vstoupila", "v", "platnost."], "selected": [0, 2]},
+  {"id": 504, "type": "PK", "subtype": "", "tokens": ["U", "dveří", "ležela", "taška", "s", "nářadím", "opraváře", "."], "selected": [4, 5, 6]},
+  {"id": 505, "type": "PK", "subtype": "", "tokens": ["Na", "dno", "prázdné", "nádoby", "se", "usadil", "jemný", "písek."], "selected": [2, 6]},
+  {"id": 506, "type": "PK", "subtype": "", "tokens": ["Ve", "zdi", "zůstala", "úzká", "skulina", "bez", "výplně", "."], "selected": [3, 5, 6]},
+  {"id": 507, "type": "PK", "subtype": "", "tokens": ["Při", "poruše", "výtahu", "klesl", "provoz", "horních", "pater."], "selected": [2, 5]},
+  {"id": 508, "type": "PK", "subtype": "", "tokens": ["Obnovený", "provoz", "přívozu", "ulevil", "okolním", "obcím."], "selected": [0, 2, 4]},
+  {"id": 509, "type": "PT", "subtype": "", "tokens": ["Vrátný", "nám", "půjčil", "svazek", "klíčů."], "selected": [1, 3]},
+  {"id": 510, "type": "PT", "subtype": "", "tokens": ["Účetní", "chybu", "objevila", "až", "při", "uzávěrce."], "selected": [1]},
+  {"id": 511, "type": "PT", "subtype": "", "tokens": ["Porota", "se", "dlouho", "zabývala", "výsledky", "měření."], "selected": [4]},
+  {"id": 512, "type": "PT", "subtype": "", "tokens": ["Před", "kamerou", "odmítli", "vypovídat", "."], "selected": [3]},
+  {"id": 513, "type": "PT", "subtype": "", "tokens": ["Soused", "upozornil", "správce", "na", "zatékání", "do", "sklepa."], "selected": [2, 3, 4]},
+  {"id": 514, "type": "PT", "subtype": "", "tokens": ["O", "termínu", "hlasovali", "až", "po", "skončení", "rozpravy."], "selected": [0, 1]},
+  {"id": 515, "type": "PT", "subtype": "", "tokens": ["Učitel", "jí", "zpoždění", "odpustil."], "selected": [1, 2]},
+  {"id": 516, "type": "PT", "subtype": "", "tokens": ["Ve", "tmě", "se", "překážce", "vyhnul", "jen", "díky", "svítilně."], "selected": [3]},
+  {"id": 517, "type": "PT", "subtype": "", "tokens": ["Vedoucí", "se", "rozpomněl", "na", "dohodu", "z", "minulého", "týdne."], "selected": [3, 4]},
+  {"id": 518, "type": "PT", "subtype": "", "tokens": ["Při", "poradě", "se", "o", "jménu", "nového", "technika", "nezmínil."], "selected": [3, 4]},
+  {"id": 519, "type": "PT", "subtype": "", "tokens": ["Knihovnice", "nás", "požádala", "o", "podpis", "."], "selected": [1, 3, 4]},
+  {"id": 520, "type": "PT", "subtype": "", "tokens": ["Té", "noci", "se", "cestující", "nedočkali", "náhradního", "spoje", "."], "selected": [6]},
+  {"id": 521, "type": "PT", "subtype": "", "tokens": ["Po", "skončení", "přenosu", "jim", "nabídli", "občerstvení", "."], "selected": [3, 5]},
+  {"id": 522, "type": "PT", "subtype": "", "tokens": ["Řidič", "zprávě", "o", "výluce", "zpočátku", "nevěřil."], "selected": [1]},
+  {"id": 523, "type": "PT", "subtype": "", "tokens": ["Komise", "s", "výsledkem", "nesouhlasila", "a", "zápis", "nepodepsala."], "selected": [1, 2, 5]},
+  {"id": 524, "type": "PT", "subtype": "", "tokens": ["Opravář", "se", "příčiny", "závady", "dopátral", "až", "po", "demontáži."], "selected": [2]},
+  {"id": 525, "type": "PT", "subtype": "", "tokens": ["Předseda", "ji", "o", "odkladu", "informoval", "osobně."], "selected": [1, 2, 3]},
+  {"id": 526, "type": "PT", "subtype": "", "tokens": ["Rodiče", "synovi", "zakázali", "lyžovat", "."], "selected": [1, 3]},
+  {"id": 527, "type": "PT", "subtype": "", "tokens": ["Večer", "nám", "rozpis", "poslala", "e-mailem."], "selected": [1, 2]},
+  {"id": 528, "type": "PT", "subtype": "", "tokens": ["Technici", "porovnávali", "obě", "měření", "až", "doma."], "selected": [3]},
+  {"id": 529, "type": "PT", "subtype": "", "tokens": ["Revizor", "řidiči", "vysvětlil", "postup", "při", "dalším", "výpadku."], "selected": [1, 3]},
+  {"id": 530, "type": "PT", "subtype": "", "tokens": ["V", "závěru", "směny", "se", "o", "poruše", "nezmínil."], "selected": [4, 5]},
+  {"id": 531, "type": "PT", "subtype": "", "tokens": ["Na", "doporučení", "školy", "ho", "přihlásili", "do", "soutěže."], "selected": [3]},
+  {"id": 532, "type": "PT", "subtype": "", "tokens": ["Po", "poradě", "jsme", "se", "s", "nimi", "rozloučili", "u", "schodů."], "selected": [4, 5]},
+  {"id": 533, "type": "PT", "subtype": "", "tokens": ["Na", "schůzku", "v", "tom", "zmatku", "úplně", "zapomněla."], "selected": [0, 1]},
+  {"id": 534, "type": "PT", "subtype": "", "tokens": ["Obec", "se", "části", "pozemku", "dobrovolně", "vzdala."], "selected": [2]},
+  {"id": 535, "type": "PT", "subtype": "", "tokens": ["Otázkám", "o", "rozpočtu", "se", "kandidát", "vyhýbal."], "selected": [0]},
+  {"id": 536, "type": "PT", "subtype": "", "tokens": ["Před", "odjezdem", "redaktorka", "někomu", "předala", "svůj", "výtisk", "."], "selected": [3, 6]},
+  {"id": 537, "type": "PT", "subtype": "", "tokens": ["Před", "zahájením", "zkoušky", "porota", "účastníkům", "doporučila", "počkat", "."], "selected": [4, 6]},
+  {"id": 538, "type": "PT", "subtype": "", "tokens": ["Zásobovač", "těmto", "údajům", "nevěřil."], "selected": [2]},
+  {"id": 539, "type": "PT", "subtype": "", "tokens": ["Spoluautor", "o", "změně", "věděl", "už", "od", "pondělí."], "selected": [1, 2]},
+  {"id": 540, "type": "PT", "subtype": "", "tokens": ["Na", "dráze", "hledali", "nástroje", "od", "rozebrané", "výhybky."], "selected": [3]},
+  {"id": 541, "type": "DK", "subtype": "", "tokens": ["Po", "mrazivé", "noci", "se", "oba", "vrátili", "do", "úkrytu", "prokřehlí", "."], "selected": [8]},
+  {"id": 542, "type": "DK", "subtype": "", "tokens": ["Za", "dveřmi", "čekala", "svědkyně", "rozrušená", "nočním", "telefonátem."], "selected": [4]},
+  {"id": 543, "type": "DK", "subtype": "", "tokens": ["Hlavní", "organizátor", "přebral", "cenu", "překvapený", "rozhodnutím", "poroty."], "selected": [4]},
+  {"id": 544, "type": "DK", "subtype": "", "tokens": ["Po", "pádu", "do", "potoka", "došel", "průvodce", "k", "autobusu", "promočený", "."], "selected": [8]},
+  {"id": 545, "type": "DK", "subtype": "", "tokens": ["Chlapci", "během", "dlouhého", "projevu", "seděli", "před", "jevištěm", "znudění", "."], "selected": [7]},
+  {"id": 546, "type": "DK", "subtype": "", "tokens": ["Svědek", "vystoupil", "před", "kamerami", "odhodlaný", "očistit", "své", "jméno."], "selected": [4]},
+  {"id": 547, "type": "DK", "subtype": "", "tokens": ["Porotce", "se", "vrátil", "do", "sálu", "podrážděný", ",", "hlasatelka", "už", "stála", "v", "zákulisí", "připravená", "k", "vystoupení."], "selected": [5, 12]},
+  {"id": 548, "type": "DK", "subtype": "", "tokens": ["Usilovným", "finišem", "vyhrála", "závod", "a", "pohár", "přebírala", "dojatá", "."], "selected": [7]},
+  {"id": 549, "type": "DK", "subtype": "", "tokens": ["U", "závěrečné", "tabule", "stála", "kapitánka", "zasmušilá", "."], "selected": [5]},
+  {"id": 550, "type": "DK", "subtype": "", "tokens": ["Po", "skončení", "slavnosti", "se", "ředitel", "vracel", "domů", "spokojený", "."], "selected": [7]},
+  {"id": 551, "type": "DK", "subtype": "", "tokens": ["Účastníci", "stanuli", "před", "vchodem", "bezradní", ";", "správce", "přiběhl", "od", "brány", "udýchaný", "."], "selected": [4, 10]},
+  {"id": 552, "type": "DK", "subtype": "", "tokens": ["Kočka", "utekla", "do", "předsíně", "vyděšená", "bouřkou."], "selected": [4]},
+  {"id": 553, "type": "DK", "subtype": "", "tokens": ["V", "době", "evakuace", "vyběhl", "do", "dvora", "bosý", "."], "selected": [6]},
+  {"id": 554, "type": "DK", "subtype": "", "tokens": ["Přeživšího", "vyvedli", "z", "tunelu", "otřeseného", "pádem", "z", "velké", "výšky."], "selected": [4]},
+  {"id": 555, "type": "DK", "subtype": "", "tokens": ["Dívka", "odešla", "na", "zastávku", "sama", ",", "děti", "na", "hřiště", "doběhly", "zadýchané", "."], "selected": [4, 10]},
+  {"id": 556, "type": "DK", "subtype": "", "tokens": ["Rozhodčí", "vyslechl", "verdikt", "disciplinární", "komise", "zaskočený", "."], "selected": [5]},
+  {"id": 557, "type": "DK", "subtype": "", "tokens": ["Na", "nádraží", "jsem", "dorazila", "rozespalá", "."], "selected": [4]},
+  {"id": 558, "type": "DK", "subtype": "", "tokens": ["Celé", "odpoledne", "chodil", "po", "bytě", "zamyšlený", "."], "selected": [5]},
+  {"id": 559, "type": "DK", "subtype": "", "tokens": ["Zdravotnice", "seběhla", "do", "vestibulu", "rozrušená", "voláním", "o", "pomoc."], "selected": [4]},
+  {"id": 560, "type": "DK", "subtype": "", "tokens": ["Ze", "sálu", "se", "vraceli", "unesení", "výkonem", "orchestru."], "selected": [4]},
+  {"id": 561, "type": "DK", "subtype": "", "tokens": ["Spoluhráč", "vystoupil", "z", "autobusu", "bledý", "po", "dlouhé", "cestě."], "selected": [4]},
+  {"id": 562, "type": "DK", "subtype": "", "tokens": ["Návštěvníci", "vycházeli", "z", "galerie", "nadšení", ";", "pokladní", "se", "vracela", "z", "přestávky", "rozmrzelá", "."], "selected": [4, 11]},
+  {"id": 563, "type": "DK", "subtype": "", "tokens": ["Čekající", "cestující", "se", "do", "hotelu", "vrátili", "promoklí", "."], "selected": [6]},
+  {"id": 564, "type": "DK", "subtype": "", "tokens": ["Po", "přijetí", "na", "školu", "odcházela", "z", "kanceláře", "dojatá", "."], "selected": [7]},
+  {"id": 565, "type": "PU", "subtype": "", "tokens": ["Před", "poradou", "se", "delegáti", "sešli", "u", "recepce", "."], "selected": [0, 1, 5, 6]},
+  {"id": 566, "type": "PU", "subtype": "", "tokens": ["Pro", "poruchu", "ventilace", "zůstala", "čekárna", "včera", "zavřená."], "selected": [0, 1, 5]},
+  {"id": 567, "type": "PU", "subtype": "", "tokens": ["Správce", "se", "během", "přestávky", "vrátil", "pro", "zápis", "."], "selected": [2, 3, 5, 6]},
+  {"id": 568, "type": "PU", "subtype": "", "tokens": ["Navzdory", "zkouškám", "sirén", "hráli", "žáci", "venku", "."], "selected": [0, 1, 5]},
+  {"id": 569, "type": "PU", "subtype": "", "tokens": ["Zprávu", "přečetla", "velmi", "pomalu", "."], "selected": [2, 3]},
+  {"id": 570, "type": "PU", "subtype": "", "tokens": ["Bez", "podpisu", "nám", "žádost", "na", "přepážce", "nepřijmou."], "selected": [0, 1, 4, 5]},
+  {"id": 571, "type": "PU", "subtype": "", "tokens": ["Technik", "jel", "po", "schůzi", "do", "dílny", "vyzvednout", "náhradní", "součástku."], "selected": [2, 3, 4, 5, 6]},
+  {"id": 572, "type": "PU", "subtype": "", "tokens": ["Za", "soumraku", "jsme", "vykročili", "k", "lesu", "."], "selected": [0, 1, 4, 5]},
+  {"id": 573, "type": "PU", "subtype": "", "tokens": ["Tým", "kvůli", "výpadku", "proudu", "pracoval", "při", "svíčkách", "."], "selected": [1, 2, 5, 6]},
+  {"id": 574, "type": "PU", "subtype": "", "tokens": ["Po", "hlasování", "si", "účastníci", "v", "tichosti", "sbalili", "věci."], "selected": [0, 1, 4, 5]},
+  {"id": 575, "type": "PU", "subtype": "", "tokens": ["Technici", "se", "kvůli", "bouřce", "schovali", "pod", "střechu", "."], "selected": [2, 3, 5, 6]},
+  {"id": 576, "type": "PU", "subtype": "", "tokens": ["Dvířka", "se", "náhle", "otevřela."], "selected": [2]},
+  {"id": 577, "type": "PU", "subtype": "", "tokens": ["Přes", "únavu", "pracovali", "dobrovolníci", "do", "rána", "."], "selected": [0, 1, 4, 5]},
+  {"id": 578, "type": "PU", "subtype": "", "tokens": ["Výzkumnice", "se", "v", "poledne", "vrátila", "k", "rybníku", "změřit", "teplotu", "vody."], "selected": [2, 3, 5, 6, 7]},
+  {"id": 579, "type": "PU", "subtype": "", "tokens": ["Bez", "kompasu", "by", "na", "trase", "zabloudili."], "selected": [0, 1, 3, 4]},
+  {"id": 580, "type": "PU", "subtype": "", "tokens": ["Povodeň", "zasáhla", "vesnici", "dvakrát", "za", "léto", "."], "selected": [3, 4, 5]},
+  {"id": 581, "type": "PU", "subtype": "", "tokens": ["Účastníci", "se", "zapsali", "online", "během", "víkendu", "."], "selected": [3, 4, 5]},
+  {"id": 582, "type": "PU", "subtype": "", "tokens": ["Před", "odjezdem", "zašel", "do", "obchodu", "pro", "baterie", "."], "selected": [0, 1, 3, 4, 5, 6]},
+  {"id": 583, "type": "PU", "subtype": "", "tokens": ["Jízdenky", "se", "kvůli", "poruše", "prodávaly", "jen", "venku", "."], "selected": [2, 3, 6]},
+  {"id": 584, "type": "PU", "subtype": "", "tokens": ["Oznámení", "přečetl", "nahlas", "na", "chodbě", "."], "selected": [2, 3, 4]},
+  {"id": 585, "type": "PU", "subtype": "", "tokens": ["Most", "uzavřeli", "až", "večer", "kvůli", "námraze", "."], "selected": [3, 4, 5]},
+  {"id": 586, "type": "PU", "subtype": "", "tokens": ["Novináři", "pokračovali", "v", "natáčení", "navzdory", "hluku", "."], "selected": [4, 5]},
+  {"id": 587, "type": "PU", "subtype": "", "tokens": ["Bez", "dalekohledu", "bychom", "vrchol", "nerozpoznali."], "selected": [0, 1]},
+  {"id": 588, "type": "PU", "subtype": "", "tokens": ["Pošta", "doručila", "zásilku", "překvapivě", "rychle", "."], "selected": [3, 4]},
+  {"id": 589, "type": "PU", "subtype": "", "tokens": ["Běžci", "vyrazili", "včas", "do", "kopce", "."], "selected": [2, 3, 4]},
+  {"id": 590, "type": "PU", "subtype": "", "tokens": ["Kvůli", "oblevě", "se", "skupina", "vrátila", "před", "obědem", "."], "selected": [0, 1, 5, 6]},
+  {"id": 591, "type": "PU", "subtype": "", "tokens": ["Do", "západu", "slunce", "čekali", "u", "brány", "."], "selected": [0, 1, 4, 5]},
+  {"id": 592, "type": "PU", "subtype": "", "tokens": ["Během", "oprav", "se", "starosta", "vydal", "do", "kanceláře", "vyzvednout", "smlouvu."], "selected": [0, 1, 5, 6, 7]},
+  {"id": 593, "type": "PU", "subtype": "", "tokens": ["Rada", "se", "navzdory", "výhradám", "odborníků", "sešla", "na", "radnici", "."], "selected": [2, 3, 6, 7]},
+  {"id": 594, "type": "PU", "subtype": "", "tokens": ["Podklady", "byly", "mimořádně", "důležité."], "selected": [2]},
+  {"id": 595, "type": "PU", "subtype": "", "tokens": ["Bez", "povolení", "se", "do", "budovy", "nedostanete."], "selected": [0, 1]},
+  {"id": 596, "type": "PU", "subtype": "", "tokens": ["Odpoledne", "přivezli", "zboží", "po", "vodě", "."], "selected": [0, 3, 4]},
+  {"id": 597, "type": "PU", "subtype": "", "tokens": ["Počkal", "na", "chodbě", "jen", "okamžik", "."], "selected": [1, 2, 4]},
+  {"id": 598, "type": "PU", "subtype": "", "tokens": ["Vědomě", "zatajil", "obsah", "dopisu."], "selected": [0]},
+  {"id": 599, "type": "PU", "subtype": "", "tokens": ["Pro", "zpoždění", "vlaku", "začala", "prohlídka", "až", "v", "poledne", "."], "selected": [0, 1, 6, 7]},
+  {"id": 600, "type": "PU", "subtype": "", "tokens": ["Zvířata", "odehnali", "od", "silnice", "pískáním", "."], "selected": [2, 3, 4]},
+  {"id": 601, "type": "PK", "subtype": "", "tokens": ["Včera", "Petra", "odevzdala", "přihlášku."], "selected": []},
+  {"id": 602, "type": "PK", "subtype": "", "tokens": ["Po", "poradě", "jsme", "hlasovali", "o", "rozpočtu."], "selected": []},
+  {"id": 603, "type": "PK", "subtype": "", "tokens": ["Hana", "se", "obrátila", "na", "právníka."], "selected": []},
+  {"id": 604, "type": "PK", "subtype": "", "tokens": ["Svědkyně", "vypovídala", "klidně", "a", "přesvědčivě."], "selected": []},
+  {"id": 605, "type": "PK", "subtype": "", "tokens": ["Dokumenty", "dorazily", "včas."], "selected": []},
+  {"id": 606, "type": "PT", "subtype": "", "tokens": ["Po", "setmění", "se", "na", "náměstí", "sešli", "demonstranti."], "selected": []},
+  {"id": 607, "type": "PT", "subtype": "", "tokens": ["Vlak", "se", "pomalu", "rozjel."], "selected": []},
+  {"id": 608, "type": "PT", "subtype": "", "tokens": ["Kvůli", "námraze", "most", "nečekaně", "praskl."], "selected": []},
+  {"id": 609, "type": "PT", "subtype": "", "tokens": ["Děti", "běžely", "do", "šatny", "pro", "kabáty."], "selected": []},
+  {"id": 610, "type": "PT", "subtype": "", "tokens": ["Staré", "listiny", "ležely", "v", "trezoru."], "selected": []},
+  {"id": 611, "type": "DK", "subtype": "", "tokens": ["Po", "návratu", "z", "výstavy", "redaktor", "dopsal", "článek."], "selected": []},
+  {"id": 612, "type": "DK", "subtype": "", "tokens": ["Porota", "se", "dlouho", "nevyjádřila", "k", "námitce."], "selected": []},
+  {"id": 613, "type": "DK", "subtype": "", "tokens": ["Zkušená", "lékařka", "zůstala", "v", "ordinaci", "do", "večera."], "selected": []},
+  {"id": 614, "type": "DK", "subtype": "", "tokens": ["Tato", "odpověď", "byla", "příliš", "stručná."], "selected": []},
+  {"id": 615, "type": "DK", "subtype": "", "tokens": ["Petr", "se", "kvůli", "bouřce", "vrátil", "domů."], "selected": []},
+  {"id": 616, "type": "PU", "subtype": "", "tokens": ["Vedoucí", "důvěřovala", "svým", "spolupracovníkům."], "selected": []},
+  {"id": 617, "type": "PU", "subtype": "", "tokens": ["Pavel", "požádal", "souseda", "o", "pomoc."], "selected": []},
+  {"id": 618, "type": "PU", "subtype": "", "tokens": ["Dokument", "se", "týká", "opravy", "mostu."], "selected": []},
+  {"id": 619, "type": "PU", "subtype": "", "tokens": ["Předsedkyně", "odmítla", "návrh", "výboru."], "selected": []},
+  {"id": 620, "type": "PU", "subtype": "", "tokens": ["Sestra", "mi", "půjčila", "učebnici", "dějepisu."], "selected": []}
+];
+const TYPES = {
+  PO: {name:'PODMĚT', options:{H:'HOLÝ', R:'ROZVITÝ', N:'NEURČITÝ', X:'NĚKOLIKANÁSOBNÝ', G:'GENITIVNÍ'}},
+  PR: {name:'PŘÍSUDEK', options:{V:'SLOVESNÝ JEDNODUCHÝ', M:'SLOVESNÝ SLOŽENÝ', J:'JMENNÝ SE SPONOU'}},
+  PK: {name:'PŘÍVLASTEK', options:{S:'SHODNÝ', N:'NESHODNÝ', H:'HOLÝ', R:'ROZVITÝ', P:'POSTUPNĚ ROZVÍJEJÍCÍ', X:'NĚKOLIKANÁSOBNÝ'}},
+  PU: {name:'PŘÍSLOVEČNÉ URČENÍ', options:{L:'MÍSTA', C:'ČASU', Z:'ZPŮSOBU', MI:'MÍRY', P:'PŘÍČINY', U:'ÚČELU', K:'PODMÍNKY', D:'PŘÍPUSTKY'}},
+  PT: {name:'PŘEDMĚT', options:{2:'2. PÁD', 3:'3. PÁD', 4:'4. PÁD', 6:'6. PÁD', 7:'7. PÁD'}},
+  DK: {name:'DOPLNĚK', options:{}},
+  Z: {name:'NENÍ VĚTNÝM ČLENEM', options:{}}
+};
+const MAIN_LABELS = {PO:'PO', PR:'PŘ', PK:'PK', PU:'PU', PT:'PT', DK:'DK'};
+const EXPLANATIONS = {
+  PO:'Podmět označuje původce děje nebo nositele stavu.',
+  PR:'Přísudek vyjadřuje děj, stav nebo vlastnost podmětu.',
+  PK:'Přívlastek rozvíjí podstatné jméno.',
+  PU:'Příslovečné určení vyjadřuje okolnost děje nebo vlastnosti.',
+  PT:'Předmět doplňuje význam řídícího slovesa nebo přídavného jména.',
+  DK:'Doplněk se vztahuje zároveň k přísudku a k podmětu nebo předmětu.',
+  Z:'Zvýrazněná částice vyjadřuje postoj mluvčího nebo zdůrazňuje část výpovědi.'
+};
+
+function questionPool(previousId) {
+  const groups = shuffle(SENTENCES).map(group => shuffle(group));
+  const result = [];
+  let lastId = previousId;
+  while (groups.some(group => group.length)) {
+    const round = shuffle(groups.filter(group => group.length));
+    if (round[0][0].id === lastId && round.length > 1) round.push(round.shift());
+    // If only one group remains, insert its question between two other sentences.
+    if (round[0][0].id === lastId) {
+      const question = round[0].shift();
+      const position = result.findIndex((item, index) =>
+        item.id !== question.id && (index ? result[index - 1].id : previousId) !== question.id);
+      result.splice(position, 0, question);
+      continue;
+    }
+    for (const group of round) result.push(group.shift());
+    lastId = result[result.length - 1].id;
+  }
+  return result;
+}
+
+const TIME_LIMIT=30, TEST_PART_COUNT=10, CHALLENGE_TARGET=30;
+let state={screen:'home',mode:null,name:'',clazz:'',pool:[],current:null,index:0,score:0,wrong:0,streak:0,timeLeft:0,timer:null,locked:false,cheated:false,finishSent:false};
+const app=document.getElementById('app');
+function esc(s){return String(s??'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]))}
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function render(h,mode=state.mode){document.body.className=mode?'mode-'+mode:'';app.innerHTML=h;document.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>actions[b.dataset.act]())}
+function home(){clearTimer();clearTimeout(state.advanceTimer);state={...state,screen:'home',mode:null,score:0,wrong:0,streak:0,cheated:false,finishSent:false};render(`<div class="card"><h1 class="title">Lovci větných členů</h1><p class="subtitle">Urči funkci zvýrazněné části a podle nabídky doplň druh, vlastnosti nebo pád.</p><div class="row"><button class="btn trainBtn" data-act="startTrain">TRÉNINK</button><button class="btn challengeBtn" data-act="nameChallenge">VÝZVA</button><button class="btn testBtn" data-act="nameTest">TEST</button></div><div class="row"><a class="btn ghost" href="${RESULTS_SHEET_URL}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">VÝSLEDKOVÁ TABULKA</a></div><p class="small">TRÉNINK: bez času a bez odesílání výsledků. VÝZVA: 30 správných odpovědí za sebou. TEST: 20 úloh. Nejdřív určíš 10 zvýrazněných členů, potom v 10 větách členy vyhledáš. Čas ve VÝZVĚ a TESTU: ${TIME_LIMIT} s na úlohu.<br>Databáze: ${SENTENCES.length} vět pro určování a ${FIND_QUESTIONS.length} vět pro vyhledávání.</p></div>`,null)}
+function nameScreen(mode){state.mode=mode;render(`<div class="card"><h1 class="title">${mode==='challenge'?'VÝZVA':'TEST'}</h1><div class="nameBox"><input class="input" id="name" placeholder="Jméno žáka"><input class="input" id="clazz" placeholder="Třída"><button class="btn ${mode==='challenge'?'challengeBtn':'testBtn'}" id="start">ZAČÍT</button><button class="btn ghost" data-act="home">HLAVNÍ MENU</button></div></div>`,mode);document.getElementById('start').onclick=()=>{state.name=document.getElementById('name').value.trim();state.clazz=document.getElementById('clazz').value.trim();if(!state.name||!state.clazz){alert('Vyplň jméno i třídu.');return}start(mode)}}
+const SUBJECT_KINDS = {
+  H:'HOLÝ', R:'ROZVITÝ', G:'GENITIVNÍ', I:'INFINITIVNÍ', X:'NĚKOLIKANÁSOBNÝ',
+  N:'NEURČITÝ', U:'VŠEOBECNÝ', E:'NEVYJÁDŘENÝ', O:'JEDNOČLENNÁ VĚTA'
+};
+const FIND_PROMPTS = {
+  PO:'Najdi podmět a urči jeho druh.', PR:'Najdi přísudek a urči jeho druh.',
+  PK:'Najdi všechny přívlastky.', PT:'Najdi všechny předměty.',
+  DK:'Najdi všechny doplňky.', PU:'Najdi všechna příslovečná určení.'
+};
+const FIND_OPTIONS = {PO:SUBJECT_KINDS, PR:TYPES.PR.options};
+const NO_SUBJECT_WORDS = new Set(['N', 'U', 'E', 'O']);
+
+function renderFindSentence(q) {
+  return q.tokens.map((token, index) => {
+    const [, leading, word, trailing] = token.match(/^(\P{L}*)(.*?)(\P{L}*)$/u);
+    return word
+      ? `<span class="token">${esc(leading)}<button type="button" class="word" data-word="${index}" aria-pressed="false">${esc(word)}</button>${esc(trailing)}</span>`
+      : esc(token);
+  }).join(' ');
+}
+
+function renderFindChoices() {
+  const panel = document.getElementById('answerChoices');
+  const q = state.current;
+  const options = FIND_OPTIONS[q.type];
+  panel.innerHTML = options ? `<div class="answers" aria-label="Druh větného členu">
+    ${Object.entries(options).map(([code, label]) =>
+      `<button type="button" class="ans" data-detail="${code}" aria-pressed="false">${label}</button>`).join('')}
+    </div>` : '';
+  panel.querySelectorAll('[data-detail]').forEach(button => {
+    button.onclick = () => selectDetail(button.dataset.detail);
+  });
+  document.querySelectorAll('[data-word]').forEach(button => {
+    button.onclick = () => {
+      if (state.locked) return;
+      const index = Number(button.dataset.word);
+      if (state.words.has(index)) state.words.delete(index);
+      else state.words.add(index);
+      refreshSelection();
+    };
+  });
+}
+
+function findAnswerLabel(q) {
+  const kind = FIND_OPTIONS[q.type]?.[q.subtype];
+  const expression = q.selected.map(index => q.tokens[index].replace(/[,.;!?]+$/, '')).join(' · ');
+  return [expression, kind].filter(Boolean).map(esc).join(' — ') ||
+    'Ve větě není žádný hledaný člen.';
+}
+
+function start(mode) {
+  clearTimeout(state.advanceTimer);
+  const firstPool = questionPool();
+  const pool = mode === 'test'
+    ? [...firstPool.slice(0, TEST_PART_COUNT), ...shuffle(FIND_QUESTIONS).slice(0, TEST_PART_COUNT)]
+    : firstPool;
+  state = {...state, screen:'question', mode, score:0, wrong:0, streak:0, index:0,
+    current:null, locked:false, cheated:false, finishSent:false,
+    pool};
+  if (mode === 'train') { state.name = ''; state.clazz = ''; }
+  next();
+}
+
+function next() {
+  if (state.screen !== 'question') return;
+  clearTimer();
+  if (state.index === state.pool.length) {
+    if (state.mode === 'test') return finishTest();
+    state.pool = questionPool(state.current?.id);
+    state.index = 0;
+  }
+  state.current = state.pool[state.index];
+  state.locked = false;
+  state.choice = null;
+  state.details = new Set();
+  state.words = new Set();
+  renderQuestion();
+  if (state.mode !== 'train') startTimer();
+}
+
+function renderQuestion() {
+  const m = state.mode, q = state.current;
+  const find = Boolean(q.tokens);
+  const modeName = {train:'TRÉNINK', challenge:'VÝZVA', test:'TEST'}[m];
+  const status = m === 'train' ? `SPRÁVNĚ ${state.score} • CHYBY ${state.wrong}`
+    : m === 'challenge' ? `SÉRIE ${state.streak}/${CHALLENGE_TARGET}`
+    : `OTÁZKA ${state.index + 1}/${state.pool.length} • BODY ${state.score}`;
+  render(`<div class="card">
+    <div class="topbar">
+      <div class="seal ${m === 'train' ? 'sectionSeal' : m + 'Seal'}">${modeName}</div>
+      <div class="timeCenter">${m === 'train' ? '<span style="font-size:32px">TRÉNINK</span>' : '<span id="time"></span>'}<span class="status">${status}</span></div>
+      <div class="seal sectionSeal">VĚTNÉ<br>ČLENY</div>
+    </div>
+    ${m === 'test' ? `<p class="small">ČÁST ${find ? '2' : '1'} ZE 2</p>` : ''}
+    <div class="prompt">${find ? FIND_PROMPTS[q.type] : q.prompt || 'Urči funkci zvýrazněné části.'}</div>
+    ${find ? `<p class="small">${q.prompt || 'Označ jen slova, která k hledanému členu patří. Předložku označ spolu se jménem. U několikanásobného členu označ i spojku mezi jeho částmi.'}
+      ${!FIND_OPTIONS[q.type] ? 'Pokud ve větě hledaný člen není, odešli odpověď bez označení slov.' : ''}
+      ${q.type === 'PO' ? 'U podmětu, který není ve větě vysloven, nebo u jednočlenné věty stačí zvolit druh. U infinitivního, genitivního a několikanásobného podmětu zvol toto přesnější označení.' : ''}</p>` : ''}
+    <div class="question">${find ? renderFindSentence(q) : q.sentence}</div>
+    <div id="answerControls">
+      <div id="answerChoices"></div>
+      <div class="row choiceRow"><button class="btn ghost" id="confirm" disabled>ODESLAT ODPOVĚĎ</button></div>
+    </div>
+    <div id="fb" class="feedback" aria-live="polite"></div>
+    ${m === 'train' ? '<div class="row"><button class="btn ghost" data-act="home">HLAVNÍ MENU</button></div>' : ''}
+  </div>`, m);
+  if (find) renderFindChoices();
+  else renderAnswerChoices();
+  refreshSelection();
+  document.getElementById('confirm').onclick = () => {
+    if (!state.locked && canSubmit()) settleAnswer(false);
+  };
+}
+
+function selectType(type) {
+  if (state.locked) return;
+  state.choice = type;
+  state.details.clear();
+  renderAnswerChoices();
+  refreshSelection();
+}
+
+function renderAnswerChoices() {
+  const panel = document.getElementById('answerChoices');
+  const type = state.choice;
+  if (!type) {
+    panel.innerHTML = `<div class="answers" aria-label="Větné členy">${Object.entries(MAIN_LABELS).map(([code, label]) =>
+      `<button class="ans" data-type="${code}" title="${TYPES[code].name}">${label}</button>`).join('')}</div>
+      <div class="row choiceRow"><button class="ans" data-type="Z">NENÍ VĚTNÝM ČLENEM</button></div>`;
+    panel.querySelectorAll('[data-type]').forEach(button => {
+      button.onclick = () => selectType(button.dataset.type);
+    });
+    return;
+  }
+
+  const options = type === 'PT' && !state.current.nominal ? [] : Object.entries(TYPES[type].options);
+  panel.innerHTML = `<div class="row choiceRow">
+      <button class="btn ghost" id="backToTypes">← ZPĚT</button>
+      <b>${TYPES[type].name}</b>
+    </div>
+    ${options.length ? `<p class="small choiceRow">${type === 'PK' ? 'Zvol všechny platné vlastnosti.' :
+      type === 'PT' ? 'Vyber pád.' : 'Vyber druh.'}</p>
+    <div class="answers">${options.map(([code, label]) =>
+      `<button class="ans" data-detail="${code}" aria-pressed="false">${label}</button>`).join('')}</div>` : ''}`;
+  document.getElementById('backToTypes').onclick = () => {
+    if (!state.locked) selectType(null);
+  };
+  panel.querySelectorAll('[data-detail]').forEach(button => {
+    button.onclick = () => selectDetail(button.dataset.detail);
+  });
+}
+
+function selectDetail(code) {
+  if (state.locked) return;
+  const selected = state.details.has(code);
+  if (state.choice !== 'PK') state.details.clear();
+  if (state.choice === 'PK') {
+    const exclusive = {S:'SN', N:'SN', H:'HRP', R:'HRP', P:'HRPX', X:'PX'};
+    for (const sibling of exclusive[code]) state.details.delete(sibling);
+  }
+  if (!selected) state.details.add(code);
+  refreshSelection();
+}
+
+function canSubmit() {
+  if (state.current.tokens) {
+    const type = state.current.type;
+    const subtype = [...state.details][0];
+    if (!FIND_OPTIONS[type]) return true;
+    if (!subtype) return false;
+    return type === 'PO' && NO_SUBJECT_WORDS.has(subtype) ? state.words.size === 0 : state.words.size > 0;
+  }
+  switch (state.choice) {
+    case 'Z':
+    case 'DK': return true;
+    case 'PT': return !state.current.nominal || state.details.size === 1;
+    case 'PK': return (state.details.has('S') || state.details.has('N')) &&
+      (state.details.has('H') || state.details.has('R') || state.details.has('P'));
+    default: return Boolean(state.choice && state.details.size);
+  }
+}
+
+function refreshSelection() {
+  document.querySelectorAll('[data-detail]').forEach(button =>
+    button.setAttribute('aria-pressed', String(state.details.has(button.dataset.detail))));
+  document.querySelectorAll('[data-word]').forEach(button =>
+    button.setAttribute('aria-pressed', String(state.words.has(Number(button.dataset.word)))));
+  document.getElementById('confirm').disabled = !canSubmit();
+}
+
+function answerLabel(q) {
+  const type = TYPES[q.type];
+  return [type.name, ...q.details.map(code => type.options[code])].join(' · ');
+}
+
+function settleAnswer(expired) {
+  if (state.locked || state.screen !== 'question') return;
+  state.locked = true;
+  clearTimer();
+  const q = state.current;
+  const correct = q.tokens
+    ? state.words.size === q.selected.length && q.selected.every(index => state.words.has(index)) &&
+      (!q.subtype || state.details.has(q.subtype))
+    : state.choice === q.type && state.details.size === q.details.length &&
+      q.details.every(code => state.details.has(code));
+  const good = !expired && correct;
+  if (q.tokens) {
+    document.querySelectorAll('[data-word]').forEach(button => {
+      button.disabled = true;
+      if (!good) {
+        const index = Number(button.dataset.word);
+        if (q.selected.includes(index)) button.classList.add('correctWord');
+        else if (state.words.has(index)) button.classList.add('wrongWord');
+      }
+    });
+  }
+  document.querySelectorAll('[data-type], [data-detail], #backToTypes, #confirm').forEach(button => { button.disabled = true; });
+  document.getElementById('answerControls').hidden = true;
+  const feedback = document.getElementById('fb');
+  if (good) {
+    state.score++;
+    state.streak++;
+    feedback.innerHTML = '<div class="answerResult ok"><strong>SPRÁVNĚ</strong></div>';
+    soundCorrect();
+  } else {
+    state.wrong++;
+    state.streak = 0;
+    feedback.innerHTML = `<div class="answerResult bad"><strong>${expired ? 'VYPRŠEL ČAS' : 'CHYBA'}</strong>
+      <span>(${q.tokens ? findAnswerLabel(q) : answerLabel(q)})</span></div>`;
+    soundWrong();
+  }
+  state.index++;
+  if (state.mode === 'train') {
+    if (!good) feedback.innerHTML += `<p class="small">${q.explanation || EXPLANATIONS[q.type]}</p>`;
+    feedback.innerHTML += '<button class="btn ghost" id="trainNext">DALŠÍ</button>';
+    document.getElementById('trainNext').onclick = () => {
+      if (state.locked && state.screen === 'question') next();
+    };
+    return;
+  }
+  const done = state.mode === 'challenge' && state.streak >= CHALLENGE_TARGET;
+  state.advanceTimer = setTimeout(() => {
+    if (state.screen !== 'question') return;
+    if (done) finishChallenge();
+    else next();
+  }, good ? 1000 : 4000);
+}
+
+function timeout() { settleAnswer(true); }
+
+function startTimer(){state.timeLeft=TIME_LIMIT;updateTime();state.timer=setInterval(()=>{state.timeLeft--;updateTime();if(state.timeLeft<=0){clearTimer();timeout()}},1000)}
+function updateTime(){let e=document.getElementById('time');if(e)e.textContent=state.timeLeft}function clearTimer(){if(state.timer){clearInterval(state.timer);state.timer=null}}
+function grade(s,t){if(s>=19)return 1;if(s>=18)return 2;if(s>=17)return 3;if(s>=15)return 4;return 5}
+function finishTest(){clearTimer();state.screen='finish';let total=state.pool.length,z=state.cheated?6:grade(state.score,total);sendResult(z,total,'TEST');render(`<div class="card"><h1 class="title">VÝSLEDEK</h1><div class="result"><b>${esc(state.name)}</b> • ${esc(state.clazz)}<br><b>Body:</b> ${state.score}/${total}<br><b>Známka:</b> ${z}</div><div class="row"><button class="btn" data-act="home">HLAVNÍ MENU</button></div></div>`,'test')}
+function finishChallenge(){clearTimer();state.screen='finish';sendResult(1,state.score+state.wrong,'VÝZVA');render(`<div class="card"><div class="result"><b>Dokázal jsi odpovědět 30× za sebou správně, a tak máš jedničku!</b></div><div class="row"><button class="btn" data-act="home">HLAVNÍ MENU</button></div></div>`,'challenge')}
+function buildPayload(z,total,kind){return{timestamp:new Date().toISOString(),jmeno:state.name,trida:state.clazz,znamka:z,rezim:kind.toLowerCase(),oddil:'větné členy',body:state.score,celkem:total,spravne:state.score,spatne:state.wrong,poznamka:state.cheated?'PODVOD':kind,sheetId:SHEET_ID,app:'Lovci větných členů'}}
+function sendResult(z,total,kind,urgent=false){if(state.finishSent&&!urgent)return;state.finishSent=true;let p=buildPayload(z,total,kind),params=new URLSearchParams();Object.entries(p).forEach(([k,v])=>params.append(k,String(v??'')));try{if(urgent&&navigator.sendBeacon){navigator.sendBeacon(GAS_WEB_APP_URL,new Blob([params.toString()],{type:'application/x-www-form-urlencoded'}))}else fetch(GAS_WEB_APP_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:params.toString(),keepalive:true})}catch(e){}}
+function activeProtected(){return ['test','challenge'].includes(state.mode)&&state.screen==='question'}
+function cheatFinish(reason){soundCheat();if(!activeProtected())return;state.cheated=true;state.locked=true;state.screen='finish';clearTimer();sendResult(6,state.mode==='test'?state.pool.length:state.score+state.wrong,'PODVOD: '+reason,true);render(`<div class="card cheat"><h1 class="title">PODVOD</h1><div class="result">Pokus byl ukončen kvůli opuštění testovacího okna.<br><b>Známka: 6</b></div><div class="row"><button class="btn" data-act="home">HLAVNÍ MENU</button></div></div>`,state.mode)}
+const actions={home,startTrain:()=>start('train'),nameChallenge:()=>nameScreen('challenge'),nameTest:()=>nameScreen('test')};
+let audioCtx=null;
+function unlockAudio(){try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();}catch(e){}}
+function tone(freq,dur,gain=.08,type='sine',delay=0){try{unlockAudio();if(!audioCtx)return;let t=audioCtx.currentTime+delay,o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.setValueAtTime(freq,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(gain,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+dur+.03)}catch(e){}}
+function soundCorrect(){tone(720,.08,.06,'sine');tone(980,.10,.05,'sine',.07)}
+function soundWrong(){tone(150,.20,.22,'square');tone(110,.23,.20,'sawtooth',.17);tone(80,.22,.18,'square',.34)}
+function soundCheat(){tone(95,.65,.28,'sawtooth');tone(70,.65,.24,'square',.35);tone(95,.65,.28,'sawtooth',.72)}
+document.addEventListener('pointerdown',unlockAudio,{once:true});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)cheatFinish('přepnutí mimo stránku')});
+window.addEventListener('pagehide',()=>cheatFinish('opuštění stránky'));
+window.addEventListener('beforeunload',e=>{if(activeProtected()){e.preventDefault();e.returnValue=''}});
+window.addEventListener('blur',()=>setTimeout(()=>{if(activeProtected()&&document.visibilityState==='visible'&&!document.hasFocus())cheatFinish('ztráta aktivního okna')},650));
+home();
+
+</script>
+</body>
+</html>
